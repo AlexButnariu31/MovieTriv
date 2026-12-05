@@ -2,6 +2,7 @@ package com.example.myapplication.ui.leaderboard;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
 
@@ -71,6 +72,7 @@ public class LeaderboardActivity extends AppCompatActivity {
             if (!checkedIds.isEmpty()) {
                 Chip chip = group.findViewById(checkedIds.get(0));
                 viewModel.select((String) chip.getTag());
+                revealChip(chip);
             }
         });
 
@@ -102,6 +104,12 @@ public class LeaderboardActivity extends AppCompatActivity {
         Chip target = selected;
         binding.scrollChips.post(() -> binding.scrollChips.smoothScrollTo(
                 Math.max(0, target.getLeft() - binding.chipGroupLeaderboard.getPaddingLeft()), 0));
+    }
+
+    /** Un chip atins când era tăiat de marginea ecranului este adus complet în vedere. */
+    private void revealChip(@NonNull Chip chip) {
+        chip.post(() -> chip.requestRectangleOnScreen(
+                new Rect(0, 0, chip.getWidth(), chip.getHeight()), false));
     }
 
     @NonNull
