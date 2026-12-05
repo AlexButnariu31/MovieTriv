@@ -57,6 +57,10 @@ dependencies {
     annotationProcessor(libs.room.compiler)
     // Gson: citirea fișierului assets/questions.json
     implementation(libs.gson)
+    // Setările (PreferenceFragmentCompat), swipe-to-refresh în clasament, notificarea zilnică (WorkManager)
+    implementation(libs.preference)
+    implementation(libs.swiperefreshlayout)
+    implementation(libs.work.runtime)
 
     // Firebase: BoM-ul fixează versiuni compatibile între ele pentru Auth și Firestore
     implementation(platform(libs.firebase.bom))
