@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Paleta Movie Trivia (Material 3), varianta luminoasă: roșu-închis de cortină de cinema
+    și auriu. Aceleași nume există în values-night/colors.xml cu valorile pentru tema întunecată,
+    așa că themes.xml le folosește o singură dată, iar Android alege automat varianta potrivită.
+-->
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- culoarea principală: roșu-închis (butoane, bara de sus, elemente active) -->
+    <color name="md_theme_primary">#8E1B1F</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#FFDAD6</color>
+    <color name="md_theme_onPrimaryContainer">#410004</color>
+    <color name="md_theme_inversePrimary">#FFB3AD</color>
+
+    <!-- culoarea secundară: auriu (accente, chip-uri selectate, scor) -->
+    <color name="md_theme_secondary">#765B00</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#FFDF93</color>
+    <color name="md_theme_onSecondaryContainer">#241A00</color>
+
+    <!-- culoarea terțiară: maro cald, pentru contraste discrete -->
+    <color name="md_theme_tertiary">#6F5B40</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+    <color name="md_theme_tertiaryContainer">#FADEBC</color>
+    <color name="md_theme_onTertiaryContainer">#271904</color>
+
+    <color name="md_theme_error">#BA1A1A</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_errorContainer">#FFDAD6</color>
+    <color name="md_theme_onErrorContainer">#410002</color>
+
+    <!-- fundaluri și suprafețe (carduri, dialoguri, liste) -->
+    <color name="md_theme_background">#FFF8F7</color>
+    <color name="md_theme_onBackground">#231918</color>
+    <color name="md_theme_surface">#FFF8F7</color>
+    <color name="md_theme_onSurface">#231918</color>
+    <color name="md_theme_surfaceVariant">#F5DDDA</color>
+    <color name="md_theme_onSurfaceVariant">#534341</color>
+    <color name="md_theme_surfaceDim">#E8D6D4</color>
+    <color name="md_theme_surfaceBright">#FFF8F7</color>
+    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_surfaceContainerLow">#FFF0EF</color>
+    <color name="md_theme_surfaceContainer">#FCEAE8</color>
+    <color name="md_theme_surfaceContainerHigh">#F6E4E2</color>
+    <color name="md_theme_surfaceContainerHighest">#F1DEDC</color>
+    <color name="md_theme_inverseSurface">#392E2D</color>
+    <color name="md_theme_inverseOnSurface">#FFEDEA</color>
+    <color name="md_theme_outline">#857371</color>
+    <color name="md_theme_outlineVariant">#D8C2BF</color>
+
+    <!-- feedback la răspuns în quiz (folosite împreună cu iconițele ✓ / ✗) -->
+    <color name="answer_correct">#C8E6C9</color>
+    <color name="answer_on_correct">#0F3D13</color>
+    <color name="answer_wrong">#FFDAD6</color>
+    <color name="answer_on_wrong">#410002</color>
+</resources>
