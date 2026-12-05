@@ -34,7 +34,16 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.main.MainActivity"
+            android:exported="false" />
+
+        <!-- Jocul își păstrează starea la rotire prin QuizViewModel (fără configChanges). -->
+        <activity
+            android:name=".ui.quiz.QuizActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.result.ResultActivity"
             android:exported="false" />
     </application>
 

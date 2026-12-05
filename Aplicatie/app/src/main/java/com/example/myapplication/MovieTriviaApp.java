@@ -1,18 +1,26 @@
 package com.example.myapplication;
 
 import android.app.Application;
+import android.app.LocaleManager;
 import android.content.Context;
+import android.os.Build;
+import android.os.LocaleList;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
+import androidx.core.os.LocaleListCompat;
 
 import com.example.myapplication.data.local.AppDatabase;
+import com.example.myapplication.data.local.GamePreferences;
 import com.example.myapplication.data.local.QuestionSeeder;
 import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.data.repository.QuestionRepository;
+import com.example.myapplication.data.repository.ScoreRepository;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -25,6 +33,9 @@ import java.util.concurrent.Executors;
  */
 public class MovieTriviaApp extends Application {
 
+    /** Aplicația are texte doar în română. */
+    private static final String APP_LANGUAGE = "ro";
+
     /**
      * Firul pe care rulează toate operațiile Room. Fiind unul singur, încărcarea întrebărilor
      * pornită în {@link #onCreate()} se termină înaintea oricărei interogări de mai târziu.
@@ -33,6 +44,8 @@ public class MovieTriviaApp extends Application {
 
     private AppDatabase database;
     private QuestionRepository questionRepository;
+    private ScoreRepository scoreRepository;
+    private GamePreferences gamePreferences;
     private AuthRepository authRepository;
 
     /** Instanța aplicației, pornind de la orice Context (Activity, ViewModel etc.). */
@@ -44,12 +57,38 @@ public class MovieTriviaApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        useRomanianLocale();
         database = AppDatabase.getInstance(this);
+        Executor mainExecutor = ContextCompat.getMainExecutor(this);
         questionRepository = new QuestionRepository(database.questionDao(), databaseExecutor,
-                ContextCompat.getMainExecutor(this));
+                mainExecutor);
+        scoreRepository = new ScoreRepository(database.gameHistoryDao(), databaseExecutor,
+                mainExecutor);
+        gamePreferences = new GamePreferences(this);
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
+    }
+
+    /**
+     * Fixează limba aplicației la română, chiar dacă telefonul este în altă limbă. Altfel
+     * Android ar alege pluralele după regulile limbii telefonului (de exemplu, în engleză ar
+     * afișa „15 de secunde” în loc de „15 secunde”), iar numerele ar avea alt separator zecimal.
+     *
+     * <p>De la Android 13 limba per aplicație o păstrează sistemul (LocaleManager); pe versiunile
+     * mai vechi AppCompat o aplică fiecărui AppCompatActivity, dacă este setată înainte să se
+     * creeze primul ecran, adică aici.</p>
+     */
+    private void useRomanianLocale() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            LocaleManager localeManager = getSystemService(LocaleManager.class);
+            LocaleList romanian = LocaleList.forLanguageTags(APP_LANGUAGE);
+            if (localeManager != null && !romanian.equals(localeManager.getApplicationLocales())) {
+                localeManager.setApplicationLocales(romanian);
+            }
+        } else {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(APP_LANGUAGE));
+        }
     }
 
     @NonNull
@@ -65,6 +104,16 @@ public class MovieTriviaApp extends Application {
     @NonNull
     public QuestionRepository getQuestionRepository() {
         return questionRepository;
+    }
+
+    @NonNull
+    public ScoreRepository getScoreRepository() {
+        return scoreRepository;
+    }
+
+    @NonNull
+    public GamePreferences getGamePreferences() {
+        return gamePreferences;
     }
 
     @NonNull

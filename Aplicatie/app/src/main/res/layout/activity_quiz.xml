@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ecranul de joc, în portret: progresul și scorul sus, temporizatorul, întrebarea și cele
+     4 variante. Varianta pentru peisaj (layout-land) are aceleași ID-uri, pe două coloane. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    tools:context=".ui.quiz.QuizActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/spacing_medium"
+        android:paddingBottom="@dimen/spacing_medium">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_close"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/quiz_exit"
+            app:icon="@drawable/ic_close"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/text_category"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_small"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toTopOf="@id/text_progress"
+            app:layout_constraintEnd_toStartOf="@id/text_score"
+            app:layout_constraintStart_toEndOf="@id/button_close"
+            app:layout_constraintTop_toTopOf="@id/button_close"
+            app:layout_constraintVertical_chainStyle="packed"
+            tools:text="🎭 Dramă" />
+
+        <TextView
+            android:id="@+id/text_progress"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:layout_constraintBottom_toBottomOf="@id/button_close"
+            app:layout_constraintEnd_toEndOf="@id/text_category"
+            app:layout_constraintStart_toStartOf="@id/text_category"
+            app:layout_constraintTop_toBottomOf="@id/text_category"
+            tools:text="Întrebarea 3/20" />
+
+        <TextView
+            android:id="@+id/text_score"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorSecondary"
+            app:layout_constraintBottom_toBottomOf="@id/button_close"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/button_close"
+            tools:text="Scor: 420" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_timer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_small"
+            android:contentDescription="@string/quiz_time_left_description"
+            android:max="1000"
+            app:layout_constraintBottom_toBottomOf="@id/text_timer"
+            app:layout_constraintEnd_toStartOf="@id/text_timer"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/text_timer"
+            app:trackCornerRadius="4dp"
+            app:trackThickness="8dp"
+            tools:progress="600" />
+
+        <TextView
+            android:id="@+id/text_timer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:minEms="2"
+            android:gravity="end"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_close"
+            tools:text="9 s" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_question"
+            style="?attr/materialCardViewFilledStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_medium"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_timer">
+
+            <TextView
+                android:id="@+id/text_question"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="120dp"
+                android:gravity="center"
+                android:padding="@dimen/spacing_medium"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                tools:text="Ce criză lovește omenirea în „Children of Men” (2006)?" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_answer_1"
+            style="@style/Widget.MovieTrivia.AnswerButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_large"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/card_question"
+            tools:text="O epidemie de zombi" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_answer_2"
+            style="@style/Widget.MovieTrivia.AnswerButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_answer_1"
+            tools:text="De aproape 18 ani nu s-a mai născut niciun copil" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_answer_3"
+            style="@style/Widget.MovieTrivia.AnswerButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_answer_2"
+            tools:text="Lipsa apei potabile" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_answer_4"
+            style="@style/Widget.MovieTrivia.AnswerButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_answer_3"
+            tools:text="O invazie extraterestră" />
+
+        <!-- anunțat de TalkBack la fiecare răspuns (live region) -->
+        <TextView
+            android:id="@+id/text_feedback"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_medium"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:minLines="2"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_answer_4"
+            tools:text="Corect! +142 puncte" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/group_content"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="invisible"
+            app:constraint_referenced_ids="text_category,text_progress,text_score,progress_timer,text_timer,card_question,button_answer_1,button_answer_2,button_answer_3,button_answer_4,text_feedback"
+            tools:visibility="visible" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="120dp"
+            android:contentDescription="@string/quiz_loading"
+            android:indeterminate="true"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_close"
+            tools:visibility="gone" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

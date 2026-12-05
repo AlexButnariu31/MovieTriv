@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ecrane late (telefoane mari în peisaj, tablete) -->
+    <integer name="category_columns">4</integer>
+</resources>

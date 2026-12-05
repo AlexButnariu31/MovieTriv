@@ -1,0 +1,98 @@
+package com.example.myapplication.ui.result;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.myapplication.R;
+import com.example.myapplication.databinding.ActivityResultBinding;
+import com.example.myapplication.model.Category;
+import com.example.myapplication.ui.quiz.QuizActivity;
+import com.example.myapplication.ui.quiz.QuizResult;
+import com.example.myapplication.util.ScoreCalculator;
+import com.example.myapplication.util.WindowInsetsHelper;
+
+import java.text.NumberFormat;
+
+/**
+ * Rezultatul unei partide (taskul 30): scorul, răspunsurile corecte, punctajul mediu pe
+ * întrebare și butoanele „Joacă din nou” / „Meniu principal”.
+ *
+ * <p>QuizActivity se închide când deschide acest ecran, deci Back (ca și „Meniu principal”)
+ * duce direct la ecranul principal. Salvarea partidei și recordurile se adaugă în etapa 7.</p>
+ */
+public class ResultActivity extends AppCompatActivity {
+
+    private static final String TAG = "ResultActivity";
+    private static final String EXTRA_CATEGORY_ID = "com.example.myapplication.extra.CATEGORY_ID";
+    private static final String EXTRA_QUESTION_COUNT = "com.example.myapplication.extra.QUESTION_COUNT";
+    private static final String EXTRA_CORRECT_COUNT = "com.example.myapplication.extra.CORRECT_COUNT";
+    private static final String EXTRA_SCORE = "com.example.myapplication.extra.SCORE";
+
+    public static void start(@NonNull Context context, @NonNull QuizResult result) {
+        context.startActivity(new Intent(context, ResultActivity.class)
+                .putExtra(EXTRA_CATEGORY_ID, result.getCategoryId())
+                .putExtra(EXTRA_QUESTION_COUNT, result.getQuestionCount())
+                .putExtra(EXTRA_CORRECT_COUNT, result.getCorrectCount())
+                .putExtra(EXTRA_SCORE, result.getScore()));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Intent intent = getIntent();
+        Category category = Category.findById(intent.getStringExtra(EXTRA_CATEGORY_ID));
+        int questionCount = intent.getIntExtra(EXTRA_QUESTION_COUNT, 0);
+        int correctCount = intent.getIntExtra(EXTRA_CORRECT_COUNT, 0);
+        int score = intent.getIntExtra(EXTRA_SCORE, 0);
+        if (category == null || questionCount <= 0) {
+            Log.w(TAG, "Extras invalide: categorie=" + category + ", întrebări=" + questionCount);
+            finish();
+            return;
+        }
+
+        EdgeToEdge.enable(this);
+        ActivityResultBinding binding = ActivityResultBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        WindowInsetsHelper.applySystemBarsAndIme(binding.main);
+
+        binding.textHeadline.setText(headlineFor(correctCount, questionCount));
+        binding.textCategory.setText(getString(R.string.result_category,
+                getString(R.string.details_title, category.getIcon(), getString(category.getTitleRes()))));
+        NumberFormat numbers = NumberFormat.getIntegerInstance(
+                getResources().getConfiguration().getLocales().get(0));
+        int maxScore = ScoreCalculator.maxScore(questionCount);
+        binding.textScore.setText(numbers.format(score));
+        binding.textMaxScore.setText(getResources().getQuantityString(R.plurals.result_max_score,
+                maxScore, numbers.format(maxScore)));
+        binding.textCorrect.setText(getString(R.string.result_correct, correctCount, questionCount));
+        binding.textAverage.setText(getString(R.string.result_average,
+                ScoreCalculator.average(score, questionCount)));
+
+        binding.buttonPlayAgain.setOnClickListener(v -> {
+            QuizActivity.start(this, category.getId(), questionCount);
+            finish();
+        });
+        binding.buttonMainMenu.setOnClickListener(v -> finish());
+    }
+
+    /** Titlul ecranului, după procentul de răspunsuri corecte. */
+    @StringRes
+    static int headlineFor(int correctCount, int questionCount) {
+        double ratio = (double) correctCount / questionCount;
+        if (ratio >= 0.9) {
+            return R.string.result_headline_excellent;
+        } else if (ratio >= 0.7) {
+            return R.string.result_headline_great;
+        } else if (ratio >= 0.5) {
+            return R.string.result_headline_good;
+        }
+        return R.string.result_headline_low;
+    }
+}
