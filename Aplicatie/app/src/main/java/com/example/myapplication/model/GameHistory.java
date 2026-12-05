@@ -1,14 +1,23 @@
 package com.example.myapplication.model;
 
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
 
 /**
- * O partidă jucată, salvată local (Room, taskul 15) și afișată în profil.
+ * O partidă jucată, salvată local (entitatea Room a tabelului {@value #TABLE}) și afișată în
+ * profil.
  *
- * <p>Câmpul {@code uid} separă istoricul conturilor care folosesc același telefon.</p>
+ * <p>Câmpul {@code uid} separă istoricul conturilor care folosesc același telefon; indexul pe
+ * (uid, categoryId) grăbește istoricul și recordurile unui utilizator.</p>
  */
+@Entity(tableName = GameHistory.TABLE, indices = {@Index({"uid", "categoryId"})})
 public class GameHistory {
 
+    public static final String TABLE = "game_history";
+
+    @PrimaryKey(autoGenerate = true)
     private long id;
     private String uid;
     private String categoryId;

@@ -2,6 +2,9 @@ package com.example.myapplication.model;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.room.Entity;
+import androidx.room.Index;
+import androidx.room.PrimaryKey;
 
 import java.util.Arrays;
 import java.util.List;
@@ -13,10 +16,14 @@ import java.util.List;
  * deceniu); apartenența se calculează din {@link #getGenre()}, {@link #getYear()} și
  * {@link #getActor()} – vezi {@link Category#matches(Question)}.</p>
  *
- * <p>Clasa are un constructor fără parametri și setteri, ca să poată deveni entitate Room
- * (taskul 15) doar prin adăugarea adnotărilor. Pentru crearea în cod se folosește {@link #of}.</p>
+ * <p>Este entitatea Room a tabelului {@value #TABLE}. Room folosește constructorul fără parametri
+ * și setterii; pentru crearea în cod se folosește {@link #of}. Indecșii pe gen și an grăbesc
+ * filtrele categoriilor.</p>
  */
+@Entity(tableName = Question.TABLE, indices = {@Index("genre"), @Index("year")})
 public class Question {
+
+    public static final String TABLE = "questions";
 
     public static final int OPTION_COUNT = 4;
 
@@ -28,6 +35,7 @@ public class Question {
     public static final String SOURCE_ORIGINAL = "original";
     public static final String SOURCE_OPENTDB = "opentdb";
 
+    @PrimaryKey(autoGenerate = true)
     private long id;
     private String text;
     private String optionA;
