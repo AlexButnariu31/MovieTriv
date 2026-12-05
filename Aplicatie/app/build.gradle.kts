@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // citește app/google-services.json și conectează aplicația la proiectul Firebase
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -42,6 +44,14 @@ dependencies {
     implementation(libs.material)
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
+    // MVVM: ViewModel și LiveData
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
+
+    // Firebase: BoM-ul fixează versiuni compatibile între ele pentru Auth și Firestore
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
