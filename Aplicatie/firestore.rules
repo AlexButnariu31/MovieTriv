@@ -1,0 +1,30 @@
+rules_version = '2';
+// Regulile de securitate Cloud Firestore (secțiunea 6.4 din planul de lucru).
+// Se copiază în Firebase Console → Firestore → Rules → Publish.
+// Orice utilizator autentificat poate citi clasamentele, dar poate scrie doar propriile date,
+// iar scorurile sunt limitate la valori posibile (maximum 175 de puncte pe întrebare).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth.uid == uid
+        && request.resource.data.totalScore == 0;
+      allow update: if request.auth.uid == uid
+        && request.resource.data.totalScore >= resource.data.totalScore
+        && request.resource.data.totalScore <= resource.data.totalScore + 5250;
+    }
+    match /bestScores/{docId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth.uid == request.resource.data.uid
+        && docId == request.auth.uid + '_' + request.resource.data.categoryId
+        && request.resource.data.questionCount is int
+        && request.resource.data.questionCount >= 10
+        && request.resource.data.questionCount <= 30
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= request.resource.data.questionCount * 175
+        && request.resource.data.average is number
+        && request.resource.data.average <= 175;
+    }
+  }
+}
