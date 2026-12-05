@@ -15,6 +15,7 @@ import com.example.myapplication.data.local.AppDatabase;
 import com.example.myapplication.data.local.GamePreferences;
 import com.example.myapplication.data.local.QuestionSeeder;
 import com.example.myapplication.data.repository.AuthRepository;
+import com.example.myapplication.data.repository.LeaderboardRepository;
 import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
 import com.google.firebase.auth.FirebaseAuth;
@@ -45,6 +46,7 @@ public class MovieTriviaApp extends Application {
     private AppDatabase database;
     private QuestionRepository questionRepository;
     private ScoreRepository scoreRepository;
+    private LeaderboardRepository leaderboardRepository;
     private GamePreferences gamePreferences;
     private AuthRepository authRepository;
 
@@ -65,6 +67,7 @@ public class MovieTriviaApp extends Application {
                 mainExecutor);
         scoreRepository = new ScoreRepository(database.gameHistoryDao(), firestore,
                 databaseExecutor, mainExecutor);
+        leaderboardRepository = new LeaderboardRepository(firestore);
         gamePreferences = new GamePreferences(this);
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
@@ -110,6 +113,11 @@ public class MovieTriviaApp extends Application {
     @NonNull
     public ScoreRepository getScoreRepository() {
         return scoreRepository;
+    }
+
+    @NonNull
+    public LeaderboardRepository getLeaderboardRepository() {
+        return leaderboardRepository;
     }
 
     @NonNull
