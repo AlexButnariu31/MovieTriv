@@ -32,6 +32,17 @@
     <string name="error_name_length">Numele trebuie să aibă între 3 și 20 de caractere.</string>
     <string name="error_name_characters">Numele poate conține doar litere, cifre, spații, punct, cratimă și _.</string>
 
+    <!-- Erori Firebase Authentication / Firestore (data.repository.AuthRepository) -->
+    <string name="auth_error_invalid_credentials">Email sau parolă greșită.</string>
+    <string name="auth_error_user_disabled">Acest cont a fost dezactivat.</string>
+    <string name="auth_error_email_in_use">Există deja un cont cu acest email.</string>
+    <string name="auth_error_weak_password">Parola este prea slabă. Alege una de cel puțin 6 caractere.</string>
+    <string name="auth_error_network">Nu există conexiune la internet. Verifică rețeaua și încearcă din nou.</string>
+    <string name="auth_error_too_many_requests">Prea multe încercări. Așteaptă puțin și încearcă din nou.</string>
+    <string name="auth_error_profile">Contul a fost creat, dar profilul nu a putut fi salvat. Autentifică-te pentru a încerca din nou.</string>
+    <string name="auth_error_profile_load">Profilul nu a putut fi încărcat. Încearcă din nou.</string>
+    <string name="auth_error_generic">A apărut o eroare. Încearcă din nou.</string>
+
     <!-- Categorii (clasa model.Category) -->
     <string name="category_action">Acțiune</string>
     <string name="category_action_description">Explozii, urmăriri și eroi de neoprit.</string>
