@@ -1,0 +1,12 @@
+*.iml
+.gradle
+/local.properties
+# setările Android Studio sunt specifice fiecărui calculator
+/.idea/
+.kotlin/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties

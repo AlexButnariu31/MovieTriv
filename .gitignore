@@ -1,0 +1,18 @@
+# Proiectul de laborator folosit ca exemplu nu face parte din aplicație
+/Exemplu_app/
+
+# Documentele de lucru (planul) rămân locale
+*.docx
+~$*
+
+# Configurația Firebase se descarcă din consolă (vezi README); nu se publică
+google-services.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistem de operare
+.DS_Store
+Thumbs.db
+desktop.ini
