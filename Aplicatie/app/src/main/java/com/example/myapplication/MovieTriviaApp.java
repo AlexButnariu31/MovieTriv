@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.data.local.AppDatabase;
+import com.example.myapplication.data.local.GamePreferences;
 import com.example.myapplication.data.local.QuestionSeeder;
 import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.data.repository.QuestionRepository;
@@ -36,6 +37,7 @@ public class MovieTriviaApp extends Application {
     private AppDatabase database;
     private QuestionRepository questionRepository;
     private ScoreRepository scoreRepository;
+    private GamePreferences gamePreferences;
     private AuthRepository authRepository;
 
     /** Instanța aplicației, pornind de la orice Context (Activity, ViewModel etc.). */
@@ -53,6 +55,7 @@ public class MovieTriviaApp extends Application {
                 mainExecutor);
         scoreRepository = new ScoreRepository(database.gameHistoryDao(), databaseExecutor,
                 mainExecutor);
+        gamePreferences = new GamePreferences(this);
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
@@ -76,6 +79,11 @@ public class MovieTriviaApp extends Application {
     @NonNull
     public ScoreRepository getScoreRepository() {
         return scoreRepository;
+    }
+
+    @NonNull
+    public GamePreferences getGamePreferences() {
+        return gamePreferences;
     }
 
     @NonNull
