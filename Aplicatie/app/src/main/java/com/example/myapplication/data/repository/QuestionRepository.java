@@ -44,6 +44,32 @@ public class QuestionRepository {
     }
 
     /**
+     * Cel mai mare număr de întrebări care se poate alege pe Slider când categoria are
+     * {@code available} întrebări: multiplu de 5, între 10 și 30. Întoarce 0 dacă nu se poate
+     * juca deloc (mai puțin de 10 întrebări).
+     */
+    public static int maxQuestionCount(int available) {
+        int max = Math.min(available, MAX_QUESTIONS);
+        if (max < MIN_QUESTIONS) {
+            return 0;
+        }
+        return max - (max - MIN_QUESTIONS) % QUESTIONS_STEP;
+    }
+
+    /**
+     * Aduce o valoare (de exemplu, ultima folosită) pe o poziție validă a Slider-ului:
+     * între 10 și {@link #maxQuestionCount(int)}, din 5 în 5. Întoarce 0 dacă nu se poate juca.
+     */
+    public static int clampQuestionCount(int value, int available) {
+        int max = maxQuestionCount(available);
+        if (max == 0) {
+            return 0;
+        }
+        int clamped = Math.max(MIN_QUESTIONS, Math.min(value, max));
+        return clamped - (clamped - MIN_QUESTIONS) % QUESTIONS_STEP;
+    }
+
+    /**
      * {@code count} întrebări diferite, alese aleatoriu din categorie. Dacă baza are mai puține,
      * se întorc toate (cu baza actuală, fiecare categorie are cel puțin 30).
      *
