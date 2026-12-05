@@ -44,6 +44,8 @@ public class LoginActivity extends AppCompatActivity {
         // Firebase păstrează sesiunea între porniri. Nu sărim peste ecran dacă o autentificare
         // este încă în curs (de exemplu, după rotire), ca profilul să apuce să fie verificat.
         if (viewModel.isAlreadySignedIn() && !Boolean.TRUE.equals(viewModel.getLoading().getValue())) {
+            // profilul s-ar putea să nu fi ajuns pe server data trecută (de exemplu, fără rețea)
+            viewModel.checkProfileInBackground();
             MainActivity.open(this);
             return;
         }

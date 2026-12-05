@@ -47,6 +47,14 @@ public class AuthViewModel extends AndroidViewModel {
         return repository.isSignedIn();
     }
 
+    /**
+     * La pornirea cu sesiune păstrată: verifică profilul din Firestore în fundal. Continuă și
+     * după ce ecranul se închide, pentru că depozitul trăiește cât aplicația.
+     */
+    public void checkProfileInBackground() {
+        repository.ensureCurrentUserProfile();
+    }
+
     public void signIn(@NonNull String email, @NonNull String password) {
         if (start()) {
             repository.signIn(email, password, signInCallback());
