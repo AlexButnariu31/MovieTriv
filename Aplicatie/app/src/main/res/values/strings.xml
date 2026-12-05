@@ -219,4 +219,9 @@
     <string name="edit_name_message">Numele apare în ambele clasamente.</string>
     <string name="action_save">Salvează</string>
     <string name="profile_name_changed">Numele a fost schimbat.</string>
+
+    <!-- Notificarea zilnică (util.NotificationHelper) -->
+    <string name="notification_channel_name">Reamintire zilnică</string>
+    <string name="notification_channel_description">O notificare pe zi care te invită la o rundă de trivia.</string>
+    <string name="notification_reminder_text">Este timpul pentru o rundă de trivia!</string>
 </resources>

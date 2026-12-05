@@ -18,6 +18,8 @@ import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.data.repository.LeaderboardRepository;
 import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
+import com.example.myapplication.util.NotificationHelper;
+import com.example.myapplication.util.ReminderScheduler;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -72,6 +74,12 @@ public class MovieTriviaApp extends Application {
         scoreRepository = new ScoreRepository(database.gameHistoryDao(), firestore,
                 databaseExecutor, mainExecutor);
         leaderboardRepository = new LeaderboardRepository(firestore);
+
+        NotificationHelper.createChannel(this);
+        if (gamePreferences.isReminderEnabled()) {
+            // programarea este unică (KEEP), deci nu se dublează la fiecare pornire
+            ReminderScheduler.schedule(this);
+        }
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
