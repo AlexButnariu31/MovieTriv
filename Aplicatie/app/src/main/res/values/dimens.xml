@@ -9,4 +9,8 @@
 
     <!-- formularele (login, înregistrare) nu se întind mai mult de atât pe ecrane late / în peisaj -->
     <dimen name="form_max_width">480dp</dimen>
+
+    <!-- grila de categorii -->
+    <dimen name="grid_item_margin">6dp</dimen>
+    <dimen name="category_icon_size">36sp</dimen>
 </resources>

@@ -114,4 +114,18 @@
         libero vel nunc consequat, quis tincidunt nisl eleifend. Cras bibendum enim a justo luctus
         vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
     </string>
+
+    <!-- Ecranul principal (ui.main.MainActivity) -->
+    <plurals name="question_count">
+        <item quantity="one">%d întrebare</item>
+        <item quantity="few">%d întrebări</item>
+        <item quantity="other">%d de întrebări</item>
+    </plurals>
+    <string name="category_best_average">Record: %1$.1f / întrebare</string>
+    <string name="category_not_played">Încă nejucată</string>
+
+    <!-- Meniul contextual al unei categorii (res/menu/menu_category.xml) -->
+    <string name="action_details">Detalii</string>
+    <string name="action_play">Joacă</string>
+    <string name="action_reset_history">Resetează istoricul local</string>
 </resources>
