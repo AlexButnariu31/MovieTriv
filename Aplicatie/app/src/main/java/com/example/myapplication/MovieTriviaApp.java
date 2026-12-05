@@ -60,6 +60,10 @@ public class MovieTriviaApp extends Application {
     public void onCreate() {
         super.onCreate();
         useRomanianLocale();
+        gamePreferences = new GamePreferences(this);
+        // tema aleasă în Setări se aplică înainte de primul ecran
+        AppCompatDelegate.setDefaultNightMode(gamePreferences.getNightMode());
+
         database = AppDatabase.getInstance(this);
         Executor mainExecutor = ContextCompat.getMainExecutor(this);
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
@@ -68,7 +72,6 @@ public class MovieTriviaApp extends Application {
         scoreRepository = new ScoreRepository(database.gameHistoryDao(), firestore,
                 databaseExecutor, mainExecutor);
         leaderboardRepository = new LeaderboardRepository(firestore);
-        gamePreferences = new GamePreferences(this);
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
