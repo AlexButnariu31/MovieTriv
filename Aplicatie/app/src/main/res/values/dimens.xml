@@ -1,3 +1,12 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
+
+    <!-- spațieri comune -->
+    <dimen name="spacing_small">8dp</dimen>
+    <dimen name="spacing_medium">16dp</dimen>
+    <dimen name="spacing_large">24dp</dimen>
+    <dimen name="screen_padding">24dp</dimen>
+
+    <!-- formularele (login, înregistrare) nu se întind mai mult de atât pe ecrane late / în peisaj -->
+    <dimen name="form_max_width">480dp</dimen>
 </resources>

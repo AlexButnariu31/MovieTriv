@@ -1,6 +1,26 @@
 <resources>
     <string name="app_name">Movie Trivia</string>
 
+    <string name="loading">Se încarcă…</string>
+
+    <!-- Autentificare (LoginActivity) -->
+    <string name="login_subtitle">Autentifică-te ca să joci și să urci în clasament.</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Parolă</string>
+    <string name="action_forgot_password">Am uitat parola</string>
+    <string name="action_login">Autentificare</string>
+    <string name="action_create_account">Cont nou</string>
+    <string name="reset_email_sent">Dacă există un cont cu această adresă, vei primi un email pentru resetarea parolei.</string>
+
+    <!-- Înregistrare (RegisterActivity) -->
+    <string name="register_title">Cont nou</string>
+    <string name="register_subtitle">Numele afișat apare în clasament; emailul rămâne privat.</string>
+    <string name="hint_display_name">Nume afișat</string>
+    <string name="hint_password_confirm">Confirmă parola</string>
+    <string name="helper_password">Minimum 6 caractere</string>
+    <string name="action_register">Creează contul</string>
+    <string name="action_have_account">Am deja cont</string>
+
     <!-- Erori de validare (util.Validators) -->
     <string name="error_email_required">Introdu adresa de email.</string>
     <string name="error_email_invalid">Adresa de email nu este validă.</string>
