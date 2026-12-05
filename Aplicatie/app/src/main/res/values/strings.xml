@@ -14,6 +14,11 @@
     <string name="greeting">Salut, %1$s!</string>
     <string name="reset_email_sent">Dacă există un cont cu această adresă, vei primi un email pentru resetarea parolei.</string>
 
+    <!-- Despre (atribuirea cerută de licența CC BY-SA 4.0 pentru întrebările din Open Trivia Database) -->
+    <string name="action_about">Despre</string>
+    <string name="about_title">Despre Movie Trivia</string>
+    <string name="about_message">Movie Trivia este un quiz despre filme, cu întrebări din 10 categorii.\n\nÎntrebările originale au fost scrise special pentru această aplicație.\n\nUnele întrebări provin din Open Trivia Database (https://opentdb.com) și sunt folosite sub licența CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Au fost traduse în română și adaptate, iar întrebările adaptate rămân sub aceeași licență.</string>
+
     <!-- Înregistrare (RegisterActivity) -->
     <string name="register_title">Cont nou</string>
     <string name="register_subtitle">Numele afișat apare în clasament; emailul rămâne privat.</string>

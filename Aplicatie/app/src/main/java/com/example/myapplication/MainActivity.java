@@ -3,12 +3,18 @@ package com.example.myapplication;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.method.LinkMovementMethod;
+import android.text.util.Linkify;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -94,6 +100,10 @@ public class MainActivity extends AppCompatActivity {
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
 
+        if (id == R.id.action_about) {
+            showAboutDialog();
+            return true;
+        }
         if (id == R.id.action_logout) {
             authRepository.signOut();
             LoginActivity.open(this);
@@ -105,6 +115,22 @@ public class MainActivity extends AppCompatActivity {
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    /** Despre aplicație, cu sursa și licența întrebărilor din Open Trivia Database. */
+    private void showAboutDialog() {
+        SpannableString message = new SpannableString(getText(R.string.about_message));
+        Linkify.addLinks(message, Linkify.WEB_URLS);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.about_title)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+        // linkurile din text devin apăsabile
+        TextView text = dialog.findViewById(android.R.id.message);
+        if (text != null) {
+            text.setMovementMethod(LinkMovementMethod.getInstance());
+        }
     }
 
     @Override
