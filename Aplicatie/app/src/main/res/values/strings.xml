@@ -123,12 +123,27 @@
     </plurals>
     <string name="category_best_average">Record: %1$.1f / întrebare</string>
     <string name="category_not_played">Încă nejucată</string>
+    <string name="not_enough_questions">Categoria are prea puține întrebări pentru un quiz (minimum %1$d).</string>
 
     <!-- Meniul contextual al unei categorii (res/menu/menu_category.xml) -->
     <string name="action_details">Detalii</string>
     <string name="action_play">Joacă</string>
     <string name="action_reset_history">Resetează istoricul local</string>
     <string name="details_title">%1$s %2$s</string>
+
+    <!-- BottomSheet-ul de start (ui.main.StartQuizBottomSheet) -->
+    <string name="start_available">Întrebări disponibile: %1$d</string>
+    <plurals name="start_time_per_question">
+        <item quantity="one">Timp pe întrebare: %1$d secundă (%2$s)</item>
+        <item quantity="few">Timp pe întrebare: %1$d secunde (%2$s)</item>
+        <item quantity="other">Timp pe întrebare: %1$d de secunde (%2$s)</item>
+    </plurals>
+    <string name="start_question_count">Număr de întrebări: %1$d</string>
+    <string name="start_question_count_label">Număr de întrebări</string>
+    <string name="action_start">Începe</string>
+    <string name="difficulty_easy">Ușor</string>
+    <string name="difficulty_medium">Mediu</string>
+    <string name="difficulty_hard">Greu</string>
 
     <!-- Jocul (ui.quiz.QuizActivity) -->
     <string name="quiz_loading">Se pregătesc întrebările…</string>
