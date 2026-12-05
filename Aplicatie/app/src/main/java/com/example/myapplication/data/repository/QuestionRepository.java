@@ -18,7 +18,7 @@ import java.util.concurrent.Executor;
  *
  * <p>Interogările rulează pe executorul bazei de date (un singur fir, pe care rulează întâi
  * {@link com.example.myapplication.data.local.QuestionSeeder}, deci întrebările sunt deja
- * încărcate), iar rezultatul vine prin {@link Callback} pe firul principal.</p>
+ * încărcate), iar rezultatul vine prin {@link ResultCallback} pe firul principal.</p>
  */
 public class QuestionRepository {
 
@@ -26,11 +26,6 @@ public class QuestionRepository {
     public static final int MIN_QUESTIONS = 10;
     public static final int MAX_QUESTIONS = 30;
     public static final int QUESTIONS_STEP = 5;
-
-    /** Primește rezultatul pe firul principal. */
-    public interface Callback<T> {
-        void onResult(@NonNull T result);
-    }
 
     private final QuestionDao dao;
     private final Executor databaseExecutor;
@@ -55,7 +50,7 @@ public class QuestionRepository {
      * @throws IllegalArgumentException dacă {@code count} nu este între 10 și 30
      */
     public void getRandomQuestions(@NonNull Category category, int count,
-                                   @NonNull Callback<List<Question>> callback) {
+                                   @NonNull ResultCallback<List<Question>> callback) {
         if (!isValidQuestionCount(count)) {
             throw new IllegalArgumentException("Un quiz are între " + MIN_QUESTIONS + " și "
                     + MAX_QUESTIONS + " întrebări, nu " + count);
@@ -67,7 +62,7 @@ public class QuestionRepository {
     }
 
     /** Numărul de întrebări din fiecare categorie, după ID, în ordinea din {@link Category#ALL}. */
-    public void getQuestionCounts(@NonNull Callback<Map<String, Integer>> callback) {
+    public void getQuestionCounts(@NonNull ResultCallback<Map<String, Integer>> callback) {
         databaseExecutor.execute(() -> {
             Map<String, Integer> counts = new LinkedHashMap<>();
             for (Category category : Category.ALL) {
