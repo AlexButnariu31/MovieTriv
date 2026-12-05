@@ -30,6 +30,7 @@ import com.example.myapplication.databinding.ActivityMainBinding;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.ui.auth.LoginActivity;
 import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
+import com.example.myapplication.ui.profile.ProfileActivity;
 import com.example.myapplication.util.Validators;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -76,9 +77,6 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
         applyWindowInsets();
         setSupportActionBar(binding.toolbar);
 
-        binding.textWelcome.setText(getString(R.string.welcome,
-                Validators.defaultDisplayName(user.getDisplayName(), user.getEmail())));
-
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
         // după rotire grila își păstrează poziția; o readucem sus doar când se schimbă filtrul
         shownFilter = viewModel.getFilter();
@@ -115,6 +113,17 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
                         reset.deletedGames, reset.deletedGames, title));
             }
         });
+    }
+
+    /** Salutul se reface la revenire, ca să apară numele nou după schimbarea lui din profil. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        FirebaseUser user = authRepository.getCurrentUser();
+        if (binding != null && user != null) {
+            binding.textWelcome.setText(getString(R.string.welcome,
+                    Validators.defaultDisplayName(user.getDisplayName(), user.getEmail())));
+        }
     }
 
     /**
@@ -237,7 +246,7 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
             LeaderboardActivity.start(this, null);
             return true;
         } else if (id == R.id.action_profile) {
-            showComingSoon(R.string.action_profile);
+            ProfileActivity.start(this);
             return true;
         } else if (id == R.id.action_settings) {
             showComingSoon(R.string.action_settings);

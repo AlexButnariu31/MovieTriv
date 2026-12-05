@@ -49,6 +49,11 @@
         <activity
             android:name=".ui.leaderboard.LeaderboardActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

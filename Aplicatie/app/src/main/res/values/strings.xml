@@ -201,9 +201,22 @@
     <string name="leaderboard_row_description">Locul %1$d, %2$s, %3$s %4$s, %5$s</string>
 
     <!-- Profilul (ui.profile.ProfileActivity) -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_email_note">Emailul este vizibil doar pentru tine.</string>
+    <string name="action_edit_name">Schimbă numele</string>
+    <string name="profile_total_score">Scor total</string>
+    <string name="profile_games_played">Partide jucate</string>
+    <string name="profile_value_unknown">—</string>
+    <string name="profile_stats_error">Statisticile nu au putut fi încărcate.</string>
+    <string name="profile_history_title">Ultimele partide</string>
+    <string name="profile_history_subtitle">Ultimele 10 partide jucate cu contul tău pe acest telefon.</string>
+    <string name="profile_history_empty">Încă nu ai jucat nicio partidă cu acest cont pe telefon.</string>
     <string name="history_correct" tools:ignore="PluralsCandidate">%1$d din %2$d corecte</string>
     <string name="history_average">%1$.1f / întrebare</string>
     <string name="history_detail">%1$s · %2$s</string>
     <string name="history_score_label">scor</string>
+    <string name="edit_name_title">Schimbă numele afișat</string>
+    <string name="edit_name_message">Numele apare în ambele clasamente.</string>
+    <string name="action_save">Salvează</string>
     <string name="profile_name_changed">Numele a fost schimbat.</string>
 </resources>
