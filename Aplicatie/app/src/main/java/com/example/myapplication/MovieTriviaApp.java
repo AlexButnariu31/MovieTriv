@@ -10,9 +10,11 @@ import com.example.myapplication.data.local.AppDatabase;
 import com.example.myapplication.data.local.QuestionSeeder;
 import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.data.repository.QuestionRepository;
+import com.example.myapplication.data.repository.ScoreRepository;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -33,6 +35,7 @@ public class MovieTriviaApp extends Application {
 
     private AppDatabase database;
     private QuestionRepository questionRepository;
+    private ScoreRepository scoreRepository;
     private AuthRepository authRepository;
 
     /** Instanța aplicației, pornind de la orice Context (Activity, ViewModel etc.). */
@@ -45,8 +48,11 @@ public class MovieTriviaApp extends Application {
     public void onCreate() {
         super.onCreate();
         database = AppDatabase.getInstance(this);
+        Executor mainExecutor = ContextCompat.getMainExecutor(this);
         questionRepository = new QuestionRepository(database.questionDao(), databaseExecutor,
-                ContextCompat.getMainExecutor(this));
+                mainExecutor);
+        scoreRepository = new ScoreRepository(database.gameHistoryDao(), databaseExecutor,
+                mainExecutor);
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
@@ -65,6 +71,11 @@ public class MovieTriviaApp extends Application {
     @NonNull
     public QuestionRepository getQuestionRepository() {
         return questionRepository;
+    }
+
+    @NonNull
+    public ScoreRepository getScoreRepository() {
+        return scoreRepository;
     }
 
     @NonNull
