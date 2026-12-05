@@ -9,6 +9,7 @@ import androidx.annotation.StringRes;
 import com.example.myapplication.R;
 import com.example.myapplication.model.UserProfile;
 import com.example.myapplication.util.Validators;
+import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
@@ -23,16 +24,27 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
 /**
  * Autentificarea cu Firebase Authentication (email + parolă) și profilul public din Firestore
  * ({@code users/{uid}}).
  *
  * <p>Toate operațiile sunt asincrone: rezultatul vine prin {@link Callback}, pe firul principal.
  * Erorile Firebase sunt transformate în mesaje în română din strings.xml.</p>
+ *
+ * <p>Fără conexiune, Firestore nu raportează o eroare la scriere: păstrează scrierea într-o coadă
+ * locală (salvată pe disc) și o trimite singur când revine rețeaua. De aceea salvarea profilului
+ * așteaptă confirmarea serverului cel mult {@link #NETWORK_TIMEOUT_SECONDS} secunde, iar apoi
+ * aplicația merge mai departe.</p>
  */
 public class AuthRepository {
 
     private static final String TAG = "AuthRepository";
+
+    /** Cât așteptăm un răspuns de la server înainte să mergem mai departe fără el. */
+    static final long NETWORK_TIMEOUT_SECONDS = 10;
 
     /** Rezultatul unei operații: succes sau ID-ul mesajului de eroare. */
     public interface Callback {
@@ -61,15 +73,43 @@ public class AuthRepository {
         return auth.getCurrentUser() != null;
     }
 
+    /**
+     * Autentificarea. După ea se verifică profilul din Firestore și se creează dacă lipsește.
+     * Dacă Firestore nu poate fi contactat, utilizatorul intră totuși, iar profilul se verifică
+     * din nou la următoarea pornire ({@link #ensureCurrentUserProfile()}).
+     */
     public void signIn(@NonNull String email, @NonNull String password, @NonNull Callback callback) {
         auth.signInWithEmailAndPassword(email.trim(), password)
-                .addOnSuccessListener(result -> ensureUserProfile(result.getUser(), callback))
+                .addOnSuccessListener(result -> {
+                    FirebaseUser user = result.getUser();
+                    if (user == null) {
+                        callback.onError(R.string.auth_error_generic);
+                        return;
+                    }
+                    ensureUserProfile(user)
+                            .addOnSuccessListener(unused -> callback.onSuccess())
+                            .addOnFailureListener(e -> {
+                                if (isOffline(e)) {
+                                    Log.w(TAG, "signIn: Firestore indisponibil, profilul se verifică la următoarea pornire", e);
+                                    callback.onSuccess();
+                                    return;
+                                }
+                                // de exemplu, regulile Firestore resping cererea
+                                Log.w(TAG, "signIn: profilul nu a putut fi verificat", e);
+                                auth.signOut();
+                                callback.onError(R.string.auth_error_profile_load);
+                            });
+                })
                 .addOnFailureListener(e -> fail("signIn", e, callback));
     }
 
     /**
-     * Creează contul, salvează numele afișat în Firebase Auth și creează documentul
-     * {@code users/{uid}} (taskul 14). După creare, utilizatorul este deja autentificat.
+     * Creează contul și documentul {@code users/{uid}} (taskul 14). După creare, utilizatorul
+     * este deja autentificat.
+     *
+     * <p>Numele afișat se salvează și în Firebase Auth (pentru salut și ca rezervă dacă
+     * documentul trebuie recreat). Cele două salvări pornesc în paralel; doar eșecul profilului
+     * din Firestore oprește înregistrarea.</p>
      */
     public void register(@NonNull String displayName, @NonNull String email, @NonNull String password,
                          @NonNull Callback callback) {
@@ -81,20 +121,28 @@ public class AuthRepository {
                         callback.onError(R.string.auth_error_generic);
                         return;
                     }
-                    UserProfileChangeRequest request = new UserProfileChangeRequest.Builder()
-                            .setDisplayName(name)
-                            .build();
-                    user.updateProfile(request)
-                            .onSuccessTask(unused -> userDocument(user.getUid())
-                                    .set(UserProfile.newUser(name)))
-                            .addOnSuccessListener(unused -> callback.onSuccess())
-                            .addOnFailureListener(e -> {
-                                // contul există, dar profilul lipsește: la autentificare
-                                // ensureUserProfile() îl creează, așa că deconectăm utilizatorul
-                                Log.w(TAG, "register: profilul nu a putut fi salvat", e);
-                                auth.signOut();
-                                callback.onError(R.string.auth_error_profile);
+                    Task<Void> profile = saveProfile(user.getUid(), name);
+                    Task<Void> authName = withTimeout(user.updateProfile(
+                            new UserProfileChangeRequest.Builder().setDisplayName(name).build()))
+                            .continueWith(task -> {
+                                if (!task.isSuccessful()) {
+                                    Log.w(TAG, "register: numele nu a fost salvat în Firebase Auth",
+                                            task.getException());
+                                }
+                                return null;
                             });
+
+                    Tasks.whenAllComplete(profile, authName).addOnCompleteListener(done -> {
+                        if (profile.isSuccessful()) {
+                            callback.onSuccess();
+                            return;
+                        }
+                        // contul există, dar profilul a fost respins: la autentificare,
+                        // ensureUserProfile() încearcă din nou, așa că deconectăm utilizatorul
+                        Log.w(TAG, "register: profilul nu a putut fi salvat", profile.getException());
+                        auth.signOut();
+                        callback.onError(R.string.auth_error_profile);
+                    });
                 })
                 .addOnFailureListener(e -> fail("register", e, callback));
     }
@@ -114,35 +162,66 @@ public class AuthRepository {
     }
 
     /**
-     * Verifică la autentificare că există documentul {@code users/{uid}} și îl creează dacă
-     * lipsește (de exemplu, dacă salvarea lui a eșuat la înregistrare).
+     * Pentru pornirea cu sesiune păstrată, când ecranul de autentificare este sărit: verifică
+     * profilul în fundal, fără să blocheze utilizatorul, și îl creează dacă lipsește. Pornește
+     * totodată Firestore, care trimite eventualele scrieri rămase în coadă de data trecută.
      */
-    private void ensureUserProfile(@Nullable FirebaseUser user, @NonNull Callback callback) {
+    public void ensureCurrentUserProfile() {
+        FirebaseUser user = auth.getCurrentUser();
         if (user == null) {
-            callback.onError(R.string.auth_error_generic);
             return;
         }
-        DocumentReference document = userDocument(user.getUid());
-        document.get()
+        ensureUserProfile(user).addOnFailureListener(e ->
+                Log.w(TAG, "Verificarea profilului la pornire a eșuat; se reîncearcă la următoarea pornire", e));
+    }
+
+    /**
+     * Verifică dacă există documentul {@code users/{uid}} și îl creează dacă lipsește (de
+     * exemplu, dacă salvarea lui a eșuat la înregistrare). Un profil care așteaptă încă în coada
+     * locală este văzut ca existent, deci nu se scrie de două ori.
+     */
+    @NonNull
+    private Task<Void> ensureUserProfile(@NonNull FirebaseUser user) {
+        return userDocument(user.getUid()).get()
                 .onSuccessTask(snapshot -> snapshot.exists()
                         ? Tasks.<Void>forResult(null)
-                        : document.set(UserProfile.newUser(
-                                Validators.defaultDisplayName(user.getDisplayName(), user.getEmail()))))
-                .addOnSuccessListener(unused -> callback.onSuccess())
-                .addOnFailureListener(e -> {
-                    Log.w(TAG, "ensureUserProfile: profilul nu a putut fi verificat", e);
-                    auth.signOut();
-                    callback.onError(e instanceof FirebaseFirestoreException
-                            && ((FirebaseFirestoreException) e).getCode()
-                            == FirebaseFirestoreException.Code.UNAVAILABLE
-                            ? R.string.auth_error_network
-                            : R.string.auth_error_profile_load);
+                        : saveProfile(user.getUid(),
+                                Validators.defaultDisplayName(user.getDisplayName(), user.getEmail())));
+    }
+
+    /**
+     * Scrie profilul unui cont nou. Dacă serverul nu confirmă în
+     * {@link #NETWORK_TIMEOUT_SECONDS} secunde, considerăm salvarea reușită: scrierea rămâne în
+     * coada locală Firestore și ajunge pe server când revine conexiunea. Un refuz al serverului
+     * (de exemplu, din regulile de securitate) rămâne eroare.
+     */
+    @NonNull
+    private Task<Void> saveProfile(@NonNull String uid, @NonNull String displayName) {
+        return withTimeout(userDocument(uid).set(UserProfile.newUser(displayName)))
+                .continueWithTask(task -> {
+                    if (task.getException() instanceof TimeoutException) {
+                        Log.i(TAG, "Profilul așteaptă conexiunea și va fi trimis automat");
+                        return Tasks.forResult(null);
+                    }
+                    return task;
                 });
+    }
+
+    @NonNull
+    private static <T> Task<T> withTimeout(@NonNull Task<T> task) {
+        return Tasks.withTimeout(task, NETWORK_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
     @NonNull
     private DocumentReference userDocument(@NonNull String uid) {
         return db.collection(UserProfile.COLLECTION).document(uid);
+    }
+
+    /** Erorile care înseamnă „serverul nu a putut fi contactat”, nu „cererea a fost refuzată”. */
+    private static boolean isOffline(@NonNull Exception e) {
+        return e instanceof TimeoutException
+                || e instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.UNAVAILABLE;
     }
 
     private static void fail(@NonNull String operation, @NonNull Exception e,
