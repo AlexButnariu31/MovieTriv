@@ -41,6 +41,18 @@ public interface GameHistoryDao {
     Double getBestAverage(@NonNull String uid, @NonNull String categoryId);
 
     /**
+     * Cea mai bună partidă a utilizatorului într-o categorie (punctaj mediu, apoi numărul de
+     * întrebări, ca în clasament) sau {@code null}. Ea este trimisă în clasament, inclusiv
+     * atunci când recordul a fost făcut fără internet. Se apelează de pe un fir secundar.
+     */
+    @Nullable
+    @Query("SELECT * FROM game_history WHERE uid = :uid AND categoryId = :categoryId"
+            + " AND questionCount > 0"
+            + " ORDER BY CAST(score AS REAL) / questionCount DESC, questionCount DESC, playedAt"
+            + " LIMIT 1")
+    GameHistory getBestGame(@NonNull String uid, @NonNull String categoryId);
+
+    /**
      * Cel mai bun punctaj mediu pe întrebare al utilizatorului în fiecare categorie jucată
      * (pentru cardurile din ecranul principal).
      */

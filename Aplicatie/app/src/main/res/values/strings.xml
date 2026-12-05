@@ -170,7 +170,7 @@
     <string name="action_view_leaderboard">Vezi clasamentul</string>
     <string name="result_new_record">🏅 Record nou!</string>
     <string name="result_new_record_detail">Cel mai bun punctaj mediu al tău în această categorie.</string>
-    <string name="result_leaderboard_offline">Fără internet: partida este salvată pe telefon, dar recordul nu a ajuns în clasament.</string>
+    <string name="result_leaderboard_offline">Fără internet: partida este salvată pe telefon, iar recordul va fi trimis în clasament când revine conexiunea.</string>
 
     <!-- Clasamentul (ui.leaderboard.LeaderboardActivity) -->
     <string name="leaderboard_title">Clasament</string>

@@ -4,9 +4,11 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 
 import com.example.myapplication.data.local.GameHistoryDao;
+import com.example.myapplication.data.local.PendingRecords;
 import com.example.myapplication.model.GameHistory;
 import com.example.myapplication.model.LeaderboardEntry;
 import com.example.myapplication.model.UserProfile;
@@ -17,6 +19,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 
 /**
  * Scorurile utilizatorului: istoricul local din Room și scorurile din Firestore (etapa 7).
@@ -28,10 +31,14 @@ import java.util.concurrent.Executor;
  *   <li>crește {@code totalScore} și {@code gamesPlayed} din {@code users/{uid}} cu
  *   {@link FieldValue#increment}; fără internet, Firestore păstrează scrierea în coadă și o
  *   trimite mai târziu;</li>
- *   <li>actualizează {@code bestScores/{uid}_{categoryId}} într-o tranzacție, doar dacă partida
- *   are un punctaj mediu mai bun. Tranzacțiile au nevoie de server, deci fără internet acest pas
- *   eșuează și este raportat prin {@link SaveListener#onLeaderboardUpdateFailed()}.</li>
+ *   <li>trimite cea mai bună partidă locală din categorie în {@code bestScores/{uid}_{categoryId}},
+ *   într-o tranzacție care înlocuiește recordul doar dacă punctajul mediu este mai bun.</li>
  * </ol>
+ *
+ * <p>Tranzacțiile au nevoie de server. Fără internet, categoria este notată în
+ * {@link PendingRecords}, iar {@link #syncPendingRecords} trimite recordul când revine
+ * conexiunea. Se trimite mereu cea mai bună partidă locală, nu doar ultima, ca un record făcut
+ * offline să ajungă în clasament chiar dacă partidele de după el au fost mai slabe.</p>
  */
 public class ScoreRepository {
 
@@ -49,19 +56,31 @@ public class ScoreRepository {
          */
         void onSavedLocally(boolean newRecord);
 
-        /** Recordul din clasamentul online nu a putut fi verificat (de obicei, fără internet). */
+        /**
+         * Clasamentul online nu a putut fi actualizat acum (de obicei, fără internet). Recordul
+         * rămâne în {@link PendingRecords} și va fi trimis mai târziu.
+         */
         void onLeaderboardUpdateFailed();
     }
 
     private final GameHistoryDao historyDao;
     private final FirebaseFirestore db;
+    private final PendingRecords pendingRecords;
+    private final BooleanSupplier isOnline;
     private final Executor databaseExecutor;
     private final Executor mainExecutor;
 
+    /**
+     * @param isOnline spune dacă telefonul are internet acum (vezi
+     *                 {@link com.example.myapplication.util.NetworkMonitor#isOnline()})
+     */
     public ScoreRepository(@NonNull GameHistoryDao historyDao, @NonNull FirebaseFirestore db,
+                           @NonNull PendingRecords pendingRecords, @NonNull BooleanSupplier isOnline,
                            @NonNull Executor databaseExecutor, @NonNull Executor mainExecutor) {
         this.historyDao = historyDao;
         this.db = db;
+        this.pendingRecords = pendingRecords;
+        this.isOnline = isOnline;
         this.databaseExecutor = databaseExecutor;
         this.mainExecutor = mainExecutor;
     }
@@ -99,14 +118,27 @@ public class ScoreRepository {
      */
     public void saveGame(@NonNull GameHistory game, @NonNull String displayName,
                          @NonNull SaveListener listener) {
+        addToUserTotals(game);
         databaseExecutor.execute(() -> {
             Double previousBest = historyDao.getBestAverage(game.getUid(), game.getCategoryId());
             historyDao.insert(game);
             boolean newRecord = isNewRecord(previousBest, game.getAverage());
             mainExecutor.execute(() -> listener.onSavedLocally(newRecord));
+            submitLocalBest(game.getUid(), game.getCategoryId(), displayName,
+                    listener::onLeaderboardUpdateFailed);
         });
-        addToUserTotals(game);
-        submitBestScore(LeaderboardEntry.fromGame(displayName, game), listener);
+    }
+
+    /**
+     * Trimite recordurile rămase netrimise ale utilizatorului (partide jucate fără internet).
+     * Se apelează când revine conexiunea; poate fi apelată de pe orice fir.
+     */
+    public void syncPendingRecords(@NonNull String uid, @NonNull String displayName) {
+        databaseExecutor.execute(() -> {
+            for (String categoryId : pendingRecords.categoriesFor(uid)) {
+                submitLocalBest(uid, categoryId, displayName, null);
+            }
+        });
     }
 
     /** Partida este record dacă nu există una anterioară sau dacă media ei este mai mare. */
@@ -122,14 +154,39 @@ public class ScoreRepository {
     }
 
     /**
-     * Citește recordul din clasament și îl înlocuiește doar dacă partida nouă este mai bună
-     * (punctaj mediu, apoi numărul de întrebări). Citirea și scrierea sunt într-o tranzacție,
-     * ca două partide terminate aproape simultan să nu se suprascrie greșit.
+     * Trimite în clasament cea mai bună partidă locală din categorie. Rulează pe firul bazei de
+     * date; {@code onFailure} (dacă există) este apelat pe firul principal.
      */
-    private void submitBestScore(@NonNull LeaderboardEntry candidate,
-                                 @NonNull SaveListener listener) {
+    @WorkerThread
+    private void submitLocalBest(@NonNull String uid, @NonNull String categoryId,
+                                 @NonNull String displayName, @Nullable Runnable onFailure) {
+        GameHistory best = historyDao.getBestGame(uid, categoryId);
+        if (best == null) {
+            pendingRecords.remove(uid, categoryId);
+            return;
+        }
+        if (!isOnline.getAsBoolean()) {
+            // fără internet tranzacția ar eșua abia după zeci de secunde: renunțăm imediat
+            pendingRecords.add(uid, categoryId);
+            if (onFailure != null) {
+                mainExecutor.execute(onFailure);
+            }
+            return;
+        }
+        submitBestScore(best, LeaderboardEntry.fromGame(displayName, best), onFailure);
+    }
+
+    /**
+     * Citește recordul din clasament și îl înlocuiește doar dacă partida {@code best} este mai
+     * bună (punctaj mediu, apoi numărul de întrebări). Citirea și scrierea sunt într-o
+     * tranzacție, ca două partide terminate aproape simultan să nu se suprascrie greșit.
+     */
+    private void submitBestScore(@NonNull GameHistory best, @NonNull LeaderboardEntry candidate,
+                                 @Nullable Runnable onFailure) {
+        String uid = candidate.getUid();
+        String categoryId = candidate.getCategoryId();
         DocumentReference ref = db.collection(LeaderboardEntry.COLLECTION)
-                .document(LeaderboardEntry.documentId(candidate.getUid(), candidate.getCategoryId()));
+                .document(LeaderboardEntry.documentId(uid, categoryId));
         db.runTransaction(transaction -> {
                     DocumentSnapshot snapshot = transaction.get(ref);
                     LeaderboardEntry current = snapshot.exists()
@@ -141,10 +198,23 @@ public class ScoreRepository {
                     transaction.set(ref, candidate);
                     return true;
                 })
-                .addOnSuccessListener(updated -> Log.d(TAG, "Record în clasament actualizat: " + updated))
+                .addOnSuccessListener(updated -> {
+                    Log.d(TAG, "Record în clasament actualizat: " + updated);
+                    databaseExecutor.execute(() -> {
+                        // dacă între timp s-a jucat offline o partidă și mai bună, categoria
+                        // rămâne de trimis
+                        GameHistory current = historyDao.getBestGame(uid, categoryId);
+                        if (current == null || current.getId() == best.getId()) {
+                            pendingRecords.remove(uid, categoryId);
+                        }
+                    });
+                })
                 .addOnFailureListener(e -> {
                     Log.w(TAG, "Recordul din clasament nu a putut fi verificat", e);
-                    listener.onLeaderboardUpdateFailed();
+                    pendingRecords.add(uid, categoryId);
+                    if (onFailure != null) {
+                        onFailure.run();
+                    }
                 });
     }
 }

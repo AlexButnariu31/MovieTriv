@@ -4,6 +4,8 @@
 
     <!-- Firebase Authentication și Firestore -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- NetworkMonitor: recordurile făcute offline se trimit când revine internetul -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Notificarea zilnică de reamintire; de la Android 13 se cere din Setări, la pornirea ei -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
