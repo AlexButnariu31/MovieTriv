@@ -71,7 +71,6 @@
     <string name="category_2010s_description">Filme apărute din 2010 până astăzi.</string>
     <string name="category_actors">Actori celebri</string>
     <string name="category_actors_description">Actori, actrițe și rolurile care i-au făcut celebri.</string>
-    <string name="action_settings">Settings</string>
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
@@ -124,6 +123,11 @@
     <string name="category_best_average">Record: %1$.1f / întrebare</string>
     <string name="category_not_played">Încă nejucată</string>
     <string name="not_enough_questions">Categoria are prea puține întrebări pentru un quiz (minimum %1$d).</string>
+
+    <!-- Options Menu (res/menu/main_menu.xml) -->
+    <string name="action_leaderboard">Clasament</string>
+    <string name="action_profile">Profil</string>
+    <string name="action_settings">Setări</string>
 
     <!-- Meniul contextual al unei categorii (res/menu/menu_category.xml) -->
     <string name="action_details">Detalii</string>
