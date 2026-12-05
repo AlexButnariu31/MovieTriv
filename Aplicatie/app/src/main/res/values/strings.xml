@@ -1,6 +1,27 @@
 <resources>
     <string name="app_name">Movie Trivia</string>
 
+    <!-- Categorii (clasa model.Category) -->
+    <string name="category_action">Acțiune</string>
+    <string name="category_action_description">Explozii, urmăriri și eroi de neoprit.</string>
+    <string name="category_comedy">Comedie</string>
+    <string name="category_comedy_description">Comedii celebre, replici amuzante și actorii care te fac să râzi.</string>
+    <string name="category_horror">Horror</string>
+    <string name="category_horror_description">Monștri, fantome și maeștrii suspansului.</string>
+    <string name="category_scifi">SF</string>
+    <string name="category_scifi_description">Nave spațiale, roboți și călătorii în timp.</string>
+    <string name="category_drama">Dramă</string>
+    <string name="category_drama_description">Povești puternice, roluri memorabile și filme de Oscar.</string>
+    <string name="category_80s">Anii ’80</string>
+    <string name="category_80s_description">Filmele care au definit anii 1980–1989.</string>
+    <string name="category_90s">Anii ’90</string>
+    <string name="category_90s_description">Clasicele anilor 1990–1999.</string>
+    <string name="category_2000s">Anii 2000</string>
+    <string name="category_2000s_description">Filme apărute între 2000 și 2009.</string>
+    <string name="category_2010s">Anii 2010+</string>
+    <string name="category_2010s_description">Filme apărute din 2010 până astăzi.</string>
+    <string name="category_actors">Actori celebri</string>
+    <string name="category_actors_description">Actori, actrițe și rolurile care i-au făcut celebri.</string>
     <string name="action_settings">Settings</string>
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
