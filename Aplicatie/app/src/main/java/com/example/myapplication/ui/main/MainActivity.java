@@ -29,6 +29,7 @@ import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.databinding.ActivityMainBinding;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.ui.auth.LoginActivity;
+import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
 import com.example.myapplication.util.Validators;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -233,7 +234,7 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_leaderboard) {
-            showComingSoon(R.string.action_leaderboard);
+            LeaderboardActivity.start(this, null);
             return true;
         } else if (id == R.id.action_profile) {
             showComingSoon(R.string.action_profile);

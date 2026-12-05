@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityResultBinding;
 import com.example.myapplication.model.Category;
+import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
 import com.example.myapplication.ui.quiz.QuizActivity;
 import com.example.myapplication.ui.quiz.QuizResult;
 import com.example.myapplication.util.ScoreCalculator;
@@ -25,8 +26,8 @@ import java.text.NumberFormat;
 
 /**
  * Rezultatul unei partide (taskurile 30 și 33): scorul, răspunsurile corecte, punctajul mediu pe
- * întrebare, mesajul „Record nou!” și butoanele „Joacă din nou” și „Meniu principal”. Partida se
- * salvează prin {@link ResultViewModel}.
+ * întrebare, mesajul „Record nou!” și butoanele „Joacă din nou”, „Vezi clasamentul” și „Meniu
+ * principal”. Partida se salvează prin {@link ResultViewModel}.
  *
  * <p>QuizActivity se închide când deschide acest ecran, deci Back (ca și „Meniu principal”)
  * duce direct la ecranul principal.</p>
@@ -94,6 +95,8 @@ public class ResultActivity extends AppCompatActivity {
             QuizActivity.start(this, category.getId(), questionCount);
             finish();
         });
+        binding.buttonLeaderboard.setOnClickListener(v ->
+                LeaderboardActivity.start(this, category.getId()));
         binding.buttonMainMenu.setOnClickListener(v -> finish());
     }
 

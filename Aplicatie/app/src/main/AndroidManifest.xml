@@ -45,6 +45,10 @@
         <activity
             android:name=".ui.result.ResultActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.leaderboard.LeaderboardActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
