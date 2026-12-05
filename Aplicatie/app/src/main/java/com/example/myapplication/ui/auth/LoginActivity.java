@@ -11,8 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.myapplication.MainActivity;
 import com.example.myapplication.databinding.ActivityLoginBinding;
+import com.example.myapplication.ui.main.MainActivity;
 import com.example.myapplication.util.Validators;
 import com.example.myapplication.util.WindowInsetsHelper;
 import com.google.android.material.snackbar.Snackbar;

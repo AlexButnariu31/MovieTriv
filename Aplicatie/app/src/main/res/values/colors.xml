@@ -5,9 +5,6 @@
     așa că themes.xml le folosește o singură dată, iar Android alege automat varianta potrivită.
 -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-
     <!-- culoarea principală: roșu-închis (butoane, bara de sus, elemente active) -->
     <color name="md_theme_primary">#8E1B1F</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
