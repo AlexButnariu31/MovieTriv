@@ -10,6 +10,8 @@
     <string name="action_forgot_password">Am uitat parola</string>
     <string name="action_login">Autentificare</string>
     <string name="action_create_account">Cont nou</string>
+    <string name="action_logout">Deconectare</string>
+    <string name="greeting">Salut, %1$s!</string>
     <string name="reset_email_sent">Dacă există un cont cu această adresă, vei primi un email pentru resetarea parolei.</string>
 
     <!-- Înregistrare (RegisterActivity) -->

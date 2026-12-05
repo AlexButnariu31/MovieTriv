@@ -1,8 +1,11 @@
 package com.example.myapplication;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 
 import com.google.android.material.snackbar.Snackbar;
 
@@ -15,7 +18,10 @@ import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.databinding.ActivityMainBinding;
+import com.example.myapplication.ui.auth.LoginActivity;
+import com.google.firebase.auth.FirebaseUser;
 
 import android.view.Menu;
 import android.view.MenuItem;
@@ -23,10 +29,25 @@ import android.view.MenuItem;
 public class MainActivity extends AppCompatActivity {
 
     private AppBarConfiguration appBarConfiguration;
+    private AuthRepository authRepository;
+
+    /** Deschide ecranul principal și închide ecranele de autentificare din spate. */
+    public static void open(@NonNull Activity from) {
+        from.startActivity(new Intent(from, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        from.finish();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        authRepository = MovieTriviaApp.from(this).getAuthRepository();
+        // ecranul principal cere un utilizator autentificat (de exemplu, după deconectare)
+        FirebaseUser user = authRepository.getCurrentUser();
+        if (user == null) {
+            LoginActivity.open(this);
+            return;
+        }
         EdgeToEdge.enable(this);
 
         ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
@@ -38,6 +59,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         setSupportActionBar(binding.toolbar);
+        if (user.getDisplayName() != null && getSupportActionBar() != null) {
+            getSupportActionBar().setSubtitle(getString(R.string.greeting, user.getDisplayName()));
+        }
 
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_content_main);
@@ -70,6 +94,11 @@ public class MainActivity extends AppCompatActivity {
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
 
+        if (id == R.id.action_logout) {
+            authRepository.signOut();
+            LoginActivity.open(this);
+            return true;
+        }
         //noinspection SimplifiableIfStatement
         if (id == R.id.action_settings) {
             return true;
