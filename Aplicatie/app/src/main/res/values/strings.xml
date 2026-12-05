@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Movie Trivia</string>
 
     <string name="loading">Se încarcă…</string>
@@ -128,14 +128,44 @@
     <string name="action_details">Detalii</string>
     <string name="action_play">Joacă</string>
     <string name="action_reset_history">Resetează istoricul local</string>
+    <string name="details_title">%1$s %2$s</string>
 
     <!-- Jocul (ui.quiz.QuizActivity) -->
     <string name="quiz_loading">Se pregătesc întrebările…</string>
+    <string name="quiz_load_error">Întrebările nu au putut fi încărcate. Încearcă din nou.</string>
+    <string name="quiz_progress">Întrebarea %1$d/%2$d</string>
+    <string name="quiz_score">Scor: %1$d</string>
+    <string name="quiz_time_left">%1$d s</string>
     <string name="quiz_time_left_description">Timp rămas</string>
+    <plurals name="quiz_feedback_correct">
+        <item quantity="one">Corect! +%1$d punct</item>
+        <item quantity="few">Corect! +%1$d puncte</item>
+        <item quantity="other">Corect! +%1$d de puncte</item>
+    </plurals>
+    <string name="quiz_feedback_wrong">Greșit! Răspunsul corect: %1$s</string>
+    <string name="quiz_feedback_timeout">Timpul a expirat! Răspunsul corect: %1$s</string>
+    <string name="quiz_answer_correct">%1$s – răspuns corect</string>
+    <string name="quiz_answer_wrong">%1$s – răspuns greșit</string>
     <string name="quiz_exit">Ieși din joc</string>
+    <string name="quiz_exit_title">Părăsiți jocul?</string>
+    <string name="quiz_exit_message">Partida se va încheia, iar scorul ei nu va fi salvat.</string>
+    <string name="action_exit">Ieși</string>
+    <string name="action_continue">Continuă</string>
 
     <!-- Rezultatul (ui.result.ResultActivity) -->
+    <string name="result_headline_excellent">Excepțional! 🏆</string>
+    <string name="result_headline_great">Foarte bine! 🎬</string>
+    <string name="result_headline_good">Bine jucat! 🍿</string>
+    <string name="result_headline_low">Mai încearcă! 🎞️</string>
+    <string name="result_category">Categoria: %1$s</string>
     <string name="result_score_label">Scor final</string>
+    <plurals name="result_max_score">
+        <item quantity="one">din %1$s punct posibil</item>
+        <item quantity="few">din %1$s puncte posibile</item>
+        <item quantity="other">din %1$s de puncte posibile</item>
+    </plurals>
+    <string name="result_correct" tools:ignore="PluralsCandidate">Răspunsuri corecte: %1$d din %2$d</string>
+    <string name="result_average">Punctaj mediu: %1$.1f puncte / întrebare</string>
     <string name="action_play_again">Joacă din nou</string>
     <string name="action_main_menu">Meniu principal</string>
 </resources>
