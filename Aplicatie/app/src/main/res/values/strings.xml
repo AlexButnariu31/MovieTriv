@@ -92,7 +92,6 @@
     <string name="action_leaderboard">Clasament</string>
     <string name="action_profile">Profil</string>
     <string name="action_settings">Setări</string>
-    <string name="coming_soon">Ecranul „%1$s” va fi disponibil în curând.</string>
     <string name="logout_confirm_title">Te deconectezi?</string>
     <string name="logout_confirm_message">Va trebui să te autentifici din nou ca să joci și să urci în clasament.</string>
     <string name="action_cancel">Anulează</string>
@@ -219,6 +218,26 @@
     <string name="edit_name_message">Numele apare în ambele clasamente.</string>
     <string name="action_save">Salvează</string>
     <string name="profile_name_changed">Numele a fost schimbat.</string>
+
+    <!-- Setările (ui.settings.SettingsFragment, res/xml/preferences.xml) -->
+    <string name="settings_title">Setări</string>
+    <string name="settings_category_game">Joc</string>
+    <string name="settings_difficulty">Dificultate</string>
+    <string name="settings_difficulty_easy">Ușor – 20 de secunde pe întrebare</string>
+    <string name="settings_difficulty_medium">Mediu – 15 secunde pe întrebare</string>
+    <string name="settings_difficulty_hard">Greu – 10 secunde pe întrebare</string>
+    <string name="settings_sound">Sunete</string>
+    <string name="settings_sound_summary">Sunet la răspunsul corect și la cel greșit</string>
+    <string name="settings_category_appearance">Aspect</string>
+    <string name="settings_theme">Temă</string>
+    <string name="settings_theme_system">Ca sistemul</string>
+    <string name="settings_theme_light">Luminoasă</string>
+    <string name="settings_theme_dark">Întunecată</string>
+    <string name="settings_category_notifications">Notificări</string>
+    <string name="settings_reminder">Reamintire zilnică</string>
+    <string name="settings_reminder_summary">În fiecare zi la 18:00: „Este timpul pentru o rundă de trivia!”</string>
+    <string name="settings_reminder_denied">Fără permisiunea pentru notificări, reamintirea nu poate fi afișată.</string>
+    <string name="action_open_settings">Deschide setările</string>
 
     <!-- Notificarea zilnică (util.NotificationHelper) -->
     <string name="notification_channel_name">Reamintire zilnică</string>
