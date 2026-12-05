@@ -199,4 +199,11 @@
         <item quantity="other">Scor %1$s · %2$d de întrebări</item>
     </plurals>
     <string name="leaderboard_row_description">Locul %1$d, %2$s, %3$s %4$s, %5$s</string>
+
+    <!-- Profilul (ui.profile.ProfileActivity) -->
+    <string name="history_correct" tools:ignore="PluralsCandidate">%1$d din %2$d corecte</string>
+    <string name="history_average">%1$.1f / întrebare</string>
+    <string name="history_detail">%1$s · %2$s</string>
+    <string name="history_score_label">scor</string>
+    <string name="profile_name_changed">Numele a fost schimbat.</string>
 </resources>

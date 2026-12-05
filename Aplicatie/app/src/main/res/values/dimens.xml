@@ -19,4 +19,5 @@
     <!-- listele din clasament și profil -->
     <dimen name="list_item_spacing">4dp</dimen>
     <dimen name="leaderboard_position_width">48dp</dimen>
+    <dimen name="history_icon_size">28sp</dimen>
 </resources>
