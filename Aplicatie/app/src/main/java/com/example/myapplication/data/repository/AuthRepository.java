@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.example.myapplication.R;
+import com.example.myapplication.model.LeaderboardEntry;
 import com.example.myapplication.model.UserProfile;
 import com.example.myapplication.util.Validators;
 import com.google.android.gms.tasks.Task;
@@ -21,8 +22,12 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Source;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -51,6 +56,14 @@ public class AuthRepository {
         void onSuccess();
 
         void onError(@StringRes int message);
+    }
+
+    /** Profilul din Firestore, primit la fiecare modificare a documentului. */
+    public interface ProfileListener {
+        /** {@code profile} este {@code null} dacă documentul nu există (încă). */
+        void onProfile(@Nullable UserProfile profile);
+
+        void onError(@NonNull Exception error);
     }
 
     private final FirebaseAuth auth;
@@ -162,6 +175,54 @@ public class AuthRepository {
     }
 
     /**
+     * Urmărește documentul {@code users/{uid}} (profilul: scorul total și numărul de partide).
+     * Fără internet, Firestore trimite datele din memoria locală, inclusiv scrierile care
+     * așteaptă în coadă. Ascultarea se oprește cu {@link ListenerRegistration#remove()}.
+     */
+    @NonNull
+    public ListenerRegistration observeProfile(@NonNull String uid, @NonNull ProfileListener listener) {
+        return userDocument(uid).addSnapshotListener((snapshot, error) -> {
+            if (error != null) {
+                listener.onError(error);
+            } else if (snapshot != null) {
+                listener.onProfile(snapshot.exists() ? snapshot.toObject(UserProfile.class) : null);
+            }
+        });
+    }
+
+    /**
+     * Schimbă numele afișat (taskul 41) peste tot unde apare: în {@code users/{uid}} și în
+     * toate recordurile utilizatorului din {@code bestScores}, într-un singur batch, ca numele
+     * să fie același în ambele clasamente, apoi în Firebase Auth (pentru salut).
+     *
+     * <p>Recordurile se citesc direct de pe server: din memoria locală ar putea lipsi unele, iar
+     * clasamentul ar rămâne cu numele vechi. Fără internet, operația se oprește cu mesajul de
+     * eroare de rețea.</p>
+     */
+    public void updateDisplayName(@NonNull String newName, @NonNull Callback callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            callback.onError(R.string.auth_error_generic);
+            return;
+        }
+        String name = newName.trim();
+        String uid = user.getUid();
+        db.collection(LeaderboardEntry.COLLECTION).whereEqualTo("uid", uid).get(Source.SERVER)
+                .onSuccessTask(records -> {
+                    WriteBatch batch = db.batch();
+                    batch.update(userDocument(uid), "displayName", name);
+                    for (DocumentSnapshot record : records.getDocuments()) {
+                        batch.update(record.getReference(), "displayName", name);
+                    }
+                    return withTimeout(batch.commit());
+                })
+                .onSuccessTask(unused -> withTimeout(user.updateProfile(
+                        new UserProfileChangeRequest.Builder().setDisplayName(name).build())))
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> fail("updateDisplayName", e, callback));
+    }
+
+    /**
      * Pentru pornirea cu sesiune păstrată, când ecranul de autentificare este sărit: verifică
      * profilul în fundal, fără să blocheze utilizatorul, și îl creează dacă lipsește. Pornește
      * totodată Firestore, care trimite eventualele scrieri rămase în coadă de data trecută.
@@ -233,7 +294,7 @@ public class AuthRepository {
     /** Transformă o excepție Firebase într-un mesaj pentru utilizator. */
     @StringRes
     static int messageFor(@NonNull Exception e) {
-        if (e instanceof FirebaseNetworkException) {
+        if (e instanceof FirebaseNetworkException || isOffline(e)) {
             return R.string.auth_error_network;
         }
         if (e instanceof FirebaseTooManyRequestsException) {
