@@ -133,4 +133,9 @@
     <string name="quiz_loading">Se pregătesc întrebările…</string>
     <string name="quiz_time_left_description">Timp rămas</string>
     <string name="quiz_exit">Ieși din joc</string>
+
+    <!-- Rezultatul (ui.result.ResultActivity) -->
+    <string name="result_score_label">Scor final</string>
+    <string name="action_play_again">Joacă din nou</string>
+    <string name="action_main_menu">Meniu principal</string>
 </resources>
