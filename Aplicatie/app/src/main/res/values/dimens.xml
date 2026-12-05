@@ -13,4 +13,7 @@
     <!-- grila de categorii -->
     <dimen name="grid_item_margin">6dp</dimen>
     <dimen name="category_icon_size">36sp</dimen>
+
+    <!-- quiz -->
+    <dimen name="answer_min_height">64dp</dimen>
 </resources>

@@ -128,4 +128,9 @@
     <string name="action_details">Detalii</string>
     <string name="action_play">Joacă</string>
     <string name="action_reset_history">Resetează istoricul local</string>
+
+    <!-- Jocul (ui.quiz.QuizActivity) -->
+    <string name="quiz_loading">Se pregătesc întrebările…</string>
+    <string name="quiz_time_left_description">Timp rămas</string>
+    <string name="quiz_exit">Ieși din joc</string>
 </resources>

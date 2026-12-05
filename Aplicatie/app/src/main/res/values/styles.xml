@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Butoanele cu variantele de răspuns din QuizActivity. La afișarea răspunsului, codul le
+         schimbă fundalul (verde / roșu) și adaugă iconița ✓ / ✗. -->
+    <style name="Widget.MovieTrivia.AnswerButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_marginTop">@dimen/spacing_small</item>
+        <item name="android:minHeight">@dimen/answer_min_height</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+</resources>
