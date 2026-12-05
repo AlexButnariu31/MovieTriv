@@ -60,10 +60,11 @@ public class MovieTriviaApp extends Application {
         useRomanianLocale();
         database = AppDatabase.getInstance(this);
         Executor mainExecutor = ContextCompat.getMainExecutor(this);
+        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
         questionRepository = new QuestionRepository(database.questionDao(), databaseExecutor,
                 mainExecutor);
-        scoreRepository = new ScoreRepository(database.gameHistoryDao(), databaseExecutor,
-                mainExecutor);
+        scoreRepository = new ScoreRepository(database.gameHistoryDao(), firestore,
+                databaseExecutor, mainExecutor);
         gamePreferences = new GamePreferences(this);
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
