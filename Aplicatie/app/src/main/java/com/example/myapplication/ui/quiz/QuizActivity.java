@@ -165,6 +165,14 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (viewModel != null) {
+            viewModel.setWindowFocused(hasFocus);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         if (exitDialog != null) {
             exitDialog.dismiss();

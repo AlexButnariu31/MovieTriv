@@ -28,8 +28,9 @@ import java.util.Random;
  *
  * <p>Temporizatorul (CountDownTimer) și pauza de 1,5 s de după răspuns stau aici, nu în
  * Activity: ViewModel-ul supraviețuiește rotirii ecranului, deci jocul nu se resetează.
- * Jocul se oprește cât ecranul nu este vizibil (aplicația în fundal) și cât este deschis
- * dialogul „Părăsiți jocul?”, apoi continuă de unde a rămas.</p>
+ * Jocul se oprește cât ecranul nu este vizibil (aplicația în fundal), cât fereastra nu are
+ * focusul (ecranul Recents, bara de notificări) și cât este deschis dialogul „Părăsiți jocul?”,
+ * apoi continuă de unde a rămas.</p>
  */
 public class QuizViewModel extends AndroidViewModel {
 
@@ -64,6 +65,7 @@ public class QuizViewModel extends AndroidViewModel {
     private long remainingMs;
 
     private boolean inBackground;
+    private boolean windowFocusLost;
     private boolean exitDialogShown;
     private boolean paused;
 
@@ -151,6 +153,16 @@ public class QuizViewModel extends AndroidViewModel {
         updatePaused();
     }
 
+    /**
+     * Fereastra jocului a pierdut sau a primit focusul. În ecranul Recents activitatea rămâne
+     * „resumed” (nu se apelează onPause/onStop), deci doar pierderea focusului arată că
+     * utilizatorul nu mai vede jocul.
+     */
+    public void setWindowFocused(boolean focused) {
+        windowFocusLost = !focused;
+        updatePaused();
+    }
+
     /** Dialogul „Părăsiți jocul?” oprește temporizatorul cât este deschis. */
     public void setExitDialogShown(boolean shown) {
         exitDialogShown = shown;
@@ -211,7 +223,7 @@ public class QuizViewModel extends AndroidViewModel {
     }
 
     private void updatePaused() {
-        boolean shouldPause = inBackground || exitDialogShown;
+        boolean shouldPause = inBackground || windowFocusLost || exitDialogShown;
         if (shouldPause == paused) {
             return;
         }
