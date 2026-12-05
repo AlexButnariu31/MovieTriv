@@ -18,6 +18,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Room salvează schema bazei de date în app/schemas (utilă pentru migrări viitoare)
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments["room.schemaLocation"] = "$projectDir/schemas"
+            }
+        }
     }
 
     buildTypes {
@@ -47,6 +54,11 @@ dependencies {
     // MVVM: ViewModel și LiveData
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
+    // Room: baza de date locală (întrebări și istoric); în Java procesorul rulează cu annotationProcessor
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
+    // Gson: citirea fișierului assets/questions.json
+    implementation(libs.gson)
 
     // Firebase: BoM-ul fixează versiuni compatibile între ele pentru Auth și Firestore
     implementation(platform(libs.firebase.bom))
