@@ -6,8 +6,6 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 
-import com.example.myapplication.data.repository.QuestionRepository;
-
 /**
  * Preferințele aplicației, păstrate în SharedPreferences.
  *
@@ -18,8 +16,6 @@ import com.example.myapplication.data.repository.QuestionRepository;
  */
 public class GamePreferences {
 
-    /** Ultimul număr de întrebări ales în BottomSheet (10–30). */
-    public static final String KEY_QUESTION_COUNT = "question_count";
     /** Dificultatea: {@link #DIFFICULTY_EASY}, {@link #DIFFICULTY_MEDIUM} sau {@link #DIFFICULTY_HARD}. */
     public static final String KEY_DIFFICULTY = "difficulty";
     public static final String KEY_SOUND_ENABLED = "sound_enabled";
@@ -73,14 +69,6 @@ public class GamePreferences {
             default:
                 return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
         }
-    }
-
-    public int getQuestionCount() {
-        return preferences.getInt(KEY_QUESTION_COUNT, QuestionRepository.MIN_QUESTIONS);
-    }
-
-    public void setQuestionCount(int count) {
-        preferences.edit().putInt(KEY_QUESTION_COUNT, count).apply();
     }
 
     @NonNull
