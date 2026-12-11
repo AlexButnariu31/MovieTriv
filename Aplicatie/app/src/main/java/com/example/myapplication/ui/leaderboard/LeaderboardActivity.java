@@ -2,9 +2,9 @@ package com.example.myapplication.ui.leaderboard;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -14,34 +14,54 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityLeaderboardBinding;
 import com.example.myapplication.model.QuizWithCategories;
-import com.google.android.material.chip.Chip;
+import com.example.myapplication.ui.common.PlayerStatsBinder;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.tabs.TabLayout;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
- * Clasamentul (taskurile 36–38): clasamentul global (suma recordurilor) și, când ecranul este
- * deschis pentru un quiz, clasamentul acelui quiz (cel mai bun punctaj mediu pe întrebare), între
- * care alege un ChipGroup. Lista se reîmprospătează prin
- * swipe-to-refresh; fără internet apare eticheta „Date offline”, iar la eroare, butonul
- * „Reîncearcă”. Rândul utilizatorului curent este evidențiat.
+ * Ecranul Statistici (fostul Clasament), deschis din cardul „Statistici” de pe ecranul
+ * principal, din ecranul de rezultat și din meniul contextual al unui quiz.
+ *
+ * <ul>
+ *   <li>sus, „Statisticile mele”: scorul total, partidele, quiz-urile terminate și media pe
+ *   întrebare;</li>
+ *   <li>tab-ul „Global”: clasamentul după suma recordurilor;</li>
+ *   <li>tab-ul „Pe quiz”: o listă derulantă cu toate quiz-urile și clasamentul celui ales (cel
+ *   mai bun punctaj mediu pe întrebare). Deschis pentru un quiz, ecranul pornește direct aici;
+ *   altfel, până la alegerea unui quiz apar cele mai populare trei.</li>
+ * </ul>
+ *
+ * <p>Clasamentul se reîmprospătează prin swipe-to-refresh; fără internet apare eticheta „Date
+ * offline”, iar la eroare, butonul „Reîncearcă”. Rândul utilizatorului curent este
+ * evidențiat.</p>
  */
 public class LeaderboardActivity extends AppCompatActivity {
 
     private static final String EXTRA_QUIZ_ID = "com.example.myapplication.extra.QUIZ_ID";
+    private static final int TAB_GLOBAL = 0;
+    private static final int TAB_QUIZ = 1;
 
     private ActivityLeaderboardBinding binding;
     private LeaderboardViewModel viewModel;
     /** Starea pentru care s-a afișat deja Snackbar-ul de eroare. */
     @Nullable
     private LeaderboardViewModel.UiState shownErrorState;
+    /** ID-urile quiz-urilor din lista derulantă, în aceeași ordine ca titlurile. */
+    private List<String> quizIds = Collections.emptyList();
 
     /**
-     * Deschide clasamentul unui quiz (de exemplu, din ecranul de rezultat) sau, pentru
-     * {@code quizId == null}, clasamentul global.
+     * Deschide Statisticile pe clasamentul unui quiz (de exemplu, din ecranul de rezultat) sau,
+     * pentru {@code quizId == null}, pe clasamentul global.
      */
     public static void start(@NonNull Context context, @Nullable String quizId) {
         context.startActivity(new Intent(context, LeaderboardActivity.class)
@@ -61,21 +81,19 @@ public class LeaderboardActivity extends AppCompatActivity {
         }
 
         viewModel = new ViewModelProvider(this).get(LeaderboardViewModel.class);
-        String requested = getIntent().getStringExtra(EXTRA_QUIZ_ID);
-        viewModel.init(requested);
+        viewModel.init(getIntent().getStringExtra(EXTRA_QUIZ_ID));
+
+        viewModel.getPlayerStats().observe(this,
+                stats -> PlayerStatsBinder.bind(binding.stats, stats, true));
 
         LeaderboardAdapter adapter = new LeaderboardAdapter();
         binding.recyclerLeaderboard.setLayoutManager(new LinearLayoutManager(this));
-        binding.recyclerLeaderboard.setAdapter(adapter);
+        // cele două liste nu apar niciodată împreună: una dintre ele este mereu goală
+        PopularQuizAdapter popularAdapter = new PopularQuizAdapter(this::showPopularQuiz);
+        binding.recyclerLeaderboard.setAdapter(new ConcatAdapter(popularAdapter, adapter));
 
-        addChips(requested);
-        binding.chipGroupLeaderboard.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (!checkedIds.isEmpty()) {
-                Chip chip = group.findViewById(checkedIds.get(0));
-                viewModel.select((String) chip.getTag());
-                revealChip(chip);
-            }
-        });
+        setUpTabs();
+        setUpQuizPicker();
 
         // lista stă într-un FrameLayout împreună cu mesajele, așa că SwipeRefreshLayout trebuie
         // să întrebe direct lista dacă mai poate derula în sus
@@ -85,64 +103,78 @@ public class LeaderboardActivity extends AppCompatActivity {
         binding.buttonRetry.setOnClickListener(v -> viewModel.refresh());
 
         viewModel.getState().observe(this, state -> {
+            popularAdapter.submitList(state.popular);
             adapter.submitList(state.items);
             render(state);
         });
     }
 
-    /**
-     * Chip-urile filtrului: „Global” și, dacă ecranul a fost deschis pentru un quiz, chip-ul
-     * acelui quiz (cu titlul citit din Room). Fără quiz, filtrul nu are ce alege și este ascuns.
-     */
-    private void addChips(@Nullable String quizId) {
-        Chip global = addChip(getString(R.string.leaderboard_global), null);
-        if (quizId == null) {
-            binding.scrollChips.setVisibility(View.GONE);
-            binding.chipGroupLeaderboard.check(global.getId());
-            return;
+    private void setUpTabs() {
+        TabLayout.Tab selected = binding.tabs.getTabAt(viewModel.isQuizTab() ? TAB_QUIZ : TAB_GLOBAL);
+        if (selected != null) {
+            selected.select();
         }
-        Chip quizChip = addChip(getString(R.string.loading), quizId);
-        binding.chipGroupLeaderboard.check(
-                quizId.equals(viewModel.getQuizId()) ? quizChip.getId() : global.getId());
-        viewModel.observeQuiz(quizId).observe(this, quiz -> showQuizChip(quizChip, global, quiz));
+        binding.tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                // starea nouă (încărcarea sau „Alege un quiz”) reface ecranul prin observator
+                viewModel.selectTab(tab.getPosition() == TAB_QUIZ);
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
+        });
     }
 
-    /** Titlul quiz-ului pe chip; un quiz care nu (mai) există lasă doar clasamentul global. */
-    private void showQuizChip(@NonNull Chip quizChip, @NonNull Chip global,
-                              @Nullable QuizWithCategories quiz) {
-        if (quiz == null) {
-            binding.chipGroupLeaderboard.check(global.getId());
-            binding.scrollChips.setVisibility(View.GONE);
-            return;
-        }
-        quizChip.setText(getString(R.string.details_title, quiz.getIcon(), quiz.quiz.getTitle()));
+    /** Lista derulantă cu titlurile tuturor quiz-urilor, în ordinea din quizzes.json. */
+    private void setUpQuizPicker() {
+        viewModel.getQuizzes().observe(this, quizzes -> {
+            List<String> ids = new ArrayList<>(quizzes.size());
+            List<String> titles = new ArrayList<>(quizzes.size());
+            String selectedTitle = null;
+            for (QuizWithCategories row : quizzes) {
+                ids.add(row.quiz.getId());
+                titles.add(row.quiz.getTitle());
+                if (row.quiz.getId().equals(viewModel.getSelectedQuizId())) {
+                    selectedTitle = row.quiz.getTitle();
+                }
+            }
+            quizIds = ids;
+            binding.dropdownQuiz.setAdapter(new ArrayAdapter<>(this,
+                    R.layout.item_dropdown, titles));
+            if (selectedTitle != null) {
+                // false: textul se schimbă fără să filtreze lista derulantă
+                binding.dropdownQuiz.setText(selectedTitle, false);
+            }
+        });
+        binding.dropdownQuiz.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < quizIds.size()) {
+                viewModel.selectQuiz(quizIds.get(position));
+            }
+        });
     }
 
-    /** Un chip atins când era tăiat de marginea ecranului este adus complet în vedere. */
-    private void revealChip(@NonNull Chip chip) {
-        chip.post(() -> chip.requestRectangleOnScreen(
-                new Rect(0, 0, chip.getWidth(), chip.getHeight()), false));
-    }
-
-    @NonNull
-    private Chip addChip(@NonNull String text, @Nullable String quizId) {
-        Chip chip = (Chip) getLayoutInflater().inflate(R.layout.chip_leaderboard_filter,
-                binding.chipGroupLeaderboard, false);
-        chip.setId(View.generateViewId());
-        chip.setText(text);
-        chip.setTag(quizId);
-        binding.chipGroupLeaderboard.addView(chip);
-        return chip;
+    /** Click pe un quiz popular: ca și cum ar fi ales din lista derulantă. */
+    private void showPopularQuiz(@NonNull PopularQuiz quiz) {
+        binding.dropdownQuiz.setText(quiz.getTitle(), false);
+        viewModel.selectQuiz(quiz.getQuizId());
     }
 
     private void render(@NonNull LeaderboardViewModel.UiState state) {
-        boolean global = viewModel.getQuizId() == null;
-        binding.textDescription.setText(global
-                ? R.string.leaderboard_description_global
-                : R.string.leaderboard_description_quiz);
+        boolean quizTab = viewModel.isQuizTab();
+        boolean waiting = viewModel.isWaitingForQuiz();
+        binding.layoutQuizPicker.setVisibility(quizTab ? View.VISIBLE : View.GONE);
+        binding.textDescription.setText(waiting ? R.string.stats_popular_description
+                : quizTab ? R.string.leaderboard_description_quiz
+                : R.string.leaderboard_description_global);
         binding.swipeRefresh.setRefreshing(state.loading);
 
-        boolean empty = state.items.isEmpty();
+        boolean empty = state.isEmpty();
         binding.textOffline.setVisibility(state.fromCache && !empty ? View.VISIBLE : View.GONE);
 
         int message = 0;
@@ -154,13 +186,15 @@ public class LeaderboardActivity extends AppCompatActivity {
             } else if (state != shownErrorState) {
                 // reîmprospătarea a eșuat, dar lista veche rămâne afișată
                 shownErrorState = state;
-                Snackbar.make(binding.main, state.errorMessage, Snackbar.LENGTH_LONG)
+                Snackbar.make(binding.coordinator, state.errorMessage, Snackbar.LENGTH_LONG)
                         .setAction(R.string.action_retry, v -> viewModel.refresh())
                         .show();
             }
         } else if (!state.loading && empty) {
             // fără internet și fără date salvate local, lista goală nu înseamnă „niciun scor”
-            message = state.fromCache ? R.string.leaderboard_offline_empty : R.string.leaderboard_empty;
+            message = state.fromCache ? R.string.leaderboard_offline_empty
+                    : waiting ? R.string.stats_pick_quiz_message
+                    : R.string.leaderboard_empty;
             retry = state.fromCache;
         }
         binding.layoutMessage.setVisibility(message != 0 ? View.VISIBLE : View.GONE);
@@ -180,7 +214,7 @@ public class LeaderboardActivity extends AppCompatActivity {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             view.setPadding(bars.left, 0, bars.right, 0);
-            binding.appBar.setPadding(0, bars.top, 0, 0);
+            binding.topBar.setPadding(0, bars.top, 0, 0);
             binding.recyclerLeaderboard.setPadding(0, binding.recyclerLeaderboard.getPaddingTop(),
                     0, listPadding + bars.bottom);
             return insets;

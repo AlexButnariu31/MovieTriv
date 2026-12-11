@@ -103,7 +103,7 @@ public class LeaderboardAdapter extends ListAdapter<LeaderboardItem, Leaderboard
             binding.getRoot().setCardBackgroundColor(ContextCompat.getColor(context,
                     item.isCurrentUser()
                             ? R.color.md_theme_secondaryContainer
-                            : R.color.md_theme_surfaceContainerHighest));
+                            : R.color.card_background));
             // TalkBack citește rândul ca o singură propoziție
             binding.getRoot().setContentDescription(context.getString(
                     R.string.leaderboard_row_description, position, name, value, valueLabel, detail));
