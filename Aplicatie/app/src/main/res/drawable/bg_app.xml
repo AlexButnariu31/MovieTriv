@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundalul aplicației (android:windowBackground în Theme.MovieTrivia): un degrade de sus în
+     jos. Culorile vin din values/colors.xml (piersică → roz) și values-night/colors.xml (violet
+     foarte închis), deci același fișier servește ambele teme. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/app_background_bottom"
+        android:startColor="@color/app_background_top"
+        android:type="linear" />
+</shape>

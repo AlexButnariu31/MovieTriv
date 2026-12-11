@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stilurile care diferă în tema întunecată; restul vin din values/styles.xml. -->
+<resources>
+    <!-- tema întunecată: card violet, fără umbră, cu contur de 1 dp -->
+    <style name="Widget.MovieTrivia.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/card_background</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
+    </style>
+</resources>

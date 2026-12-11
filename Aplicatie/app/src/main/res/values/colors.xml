@@ -1,52 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Paleta Movie Trivia (Material 3), varianta luminoasă: roșu-închis de cortină de cinema
-    și auriu. Aceleași nume există în values-night/colors.xml cu valorile pentru tema întunecată,
-    așa că themes.xml le folosește o singură dată, iar Android alege automat varianta potrivită.
+    Paleta Movie Trivia (Material 3), varianta luminoasă: fundal cald în degrade, carduri albe,
+    roșu-zmeură, auriu și indigo. Aceleași nume există în values-night/colors.xml cu valorile
+    pentru tema întunecată, așa că themes.xml le folosește o singură dată, iar Android alege
+    automat varianta potrivită.
+
+    Rolurile md_theme_* sunt generate din cele 3 culori-sursă (primară, secundară, terțiară) cu
+    paletele tonale Material (HCT), ca în Material Theme Builder. Contrastul textului față de
+    fundal și de carduri este de peste 13:1, iar al culorii primare pe alb de 7,7:1.
 -->
 <resources>
-    <!-- culoarea principală: roșu-închis (butoane, bara de sus, elemente active) -->
-    <color name="md_theme_primary">#8E1B1F</color>
+    <!-- culoarea principală: roșu-zmeură (butoane, accente, elemente active) -->
+    <color name="md_theme_primary">#A4133C</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_primaryContainer">#FFDAD6</color>
-    <color name="md_theme_onPrimaryContainer">#410004</color>
-    <color name="md_theme_inversePrimary">#FFB3AD</color>
+    <color name="md_theme_primaryContainer">#FFD9DC</color>
+    <color name="md_theme_onPrimaryContainer">#400011</color>
+    <color name="md_theme_inversePrimary">#FFB1C1</color>
 
-    <!-- culoarea secundară: auriu (accente, chip-uri selectate, scor) -->
-    <color name="md_theme_secondary">#765B00</color>
+    <!-- culoarea secundară: auriu (scorul, recordurile, chip-urile selectate) -->
+    <color name="md_theme_secondary">#7A5A00</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#FFDF93</color>
-    <color name="md_theme_onSecondaryContainer">#241A00</color>
+    <color name="md_theme_secondaryContainer">#FFDF9F</color>
+    <color name="md_theme_onSecondaryContainer">#261A00</color>
 
-    <!-- culoarea terțiară: maro cald, pentru contraste discrete -->
-    <color name="md_theme_tertiary">#6F5B40</color>
+    <!-- culoarea terțiară: indigo, pentru contraste discrete -->
+    <color name="md_theme_tertiary">#4C56AF</color>
     <color name="md_theme_onTertiary">#FFFFFF</color>
-    <color name="md_theme_tertiaryContainer">#FADEBC</color>
-    <color name="md_theme_onTertiaryContainer">#271904</color>
+    <color name="md_theme_tertiaryContainer">#DFE0FF</color>
+    <color name="md_theme_onTertiaryContainer">#000865</color>
 
     <color name="md_theme_error">#BA1A1A</color>
     <color name="md_theme_onError">#FFFFFF</color>
     <color name="md_theme_errorContainer">#FFDAD6</color>
     <color name="md_theme_onErrorContainer">#410002</color>
 
-    <!-- fundaluri și suprafețe (carduri, dialoguri, liste) -->
-    <color name="md_theme_background">#FFF8F7</color>
-    <color name="md_theme_onBackground">#231918</color>
-    <color name="md_theme_surface">#FFF8F7</color>
-    <color name="md_theme_onSurface">#231918</color>
-    <color name="md_theme_surfaceVariant">#F5DDDA</color>
-    <color name="md_theme_onSurfaceVariant">#534341</color>
-    <color name="md_theme_surfaceDim">#E8D6D4</color>
-    <color name="md_theme_surfaceBright">#FFF8F7</color>
+    <!-- fundaluri și suprafețe (dialoguri, BottomSheet-uri, meniuri) -->
+    <color name="md_theme_background">#FFF1E6</color>
+    <color name="md_theme_onBackground">#2A1720</color>
+    <color name="md_theme_surface">#FFF8F8</color>
+    <color name="md_theme_onSurface">#2A1720</color>
+    <color name="md_theme_surfaceVariant">#FDD9E7</color>
+    <color name="md_theme_onSurfaceVariant">#59404B</color>
+    <color name="md_theme_surfaceDim">#E8D5DB</color>
+    <color name="md_theme_surfaceBright">#FFF8F8</color>
     <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
-    <color name="md_theme_surfaceContainerLow">#FFF0EF</color>
-    <color name="md_theme_surfaceContainer">#FCEAE8</color>
-    <color name="md_theme_surfaceContainerHigh">#F6E4E2</color>
-    <color name="md_theme_surfaceContainerHighest">#F1DEDC</color>
-    <color name="md_theme_inverseSurface">#392E2D</color>
-    <color name="md_theme_inverseOnSurface">#FFEDEA</color>
-    <color name="md_theme_outline">#857371</color>
-    <color name="md_theme_outlineVariant">#D8C2BF</color>
+    <color name="md_theme_surfaceContainerLow">#FFF0F4</color>
+    <color name="md_theme_surfaceContainer">#FDE9EF</color>
+    <color name="md_theme_surfaceContainerHigh">#F7E3E9</color>
+    <color name="md_theme_surfaceContainerHighest">#F1DEE4</color>
+    <color name="md_theme_inverseSurface">#392D32</color>
+    <color name="md_theme_inverseOnSurface">#FFECF2</color>
+    <color name="md_theme_outline">#8C6F7B</color>
+    <color name="md_theme_outlineVariant">#E0BDCB</color>
+
+    <!-- fundalul aplicației (drawable/bg_app.xml): degrade de sus în jos -->
+    <color name="app_background_top">#FFF1E6</color>
+    <color name="app_background_bottom">#FBE3EC</color>
+
+    <!-- cardurile ies în evidență pe fundal: albe, cu o umbră de 2 dp -->
+    <color name="card_background">#FFFFFF</color>
+
+    <!-- accentul fiecărei categorii: colorează cercul de sub emoji (CategoryStyle) -->
+    <color name="category_action">#E03131</color>
+    <color name="category_adventure">#2F9E44</color>
+    <color name="category_comedy">#C96A00</color>
+    <color name="category_drama">#364FC7</color>
+    <color name="category_horror">#6741D9</color>
+    <color name="category_scifi">#0C8599</color>
+    <color name="category_general">#A4133C</color>
+    <color name="category_actors">#C2255C</color>
+    <color name="category_oscar">#B08800</color>
+    <color name="category_disney">#1C7ED6</color>
+    <color name="category_decades">#795548</color>
+
+    <!-- insigna aurie „Record nou!” din ecranul de rezultat -->
+    <color name="record_badge">#F2C14E</color>
+    <color name="record_badge_text">#3D2B00</color>
 
     <!-- feedback la răspuns în quiz (folosite împreună cu iconițele ✓ / ✗) -->
     <color name="answer_correct">#C8E6C9</color>

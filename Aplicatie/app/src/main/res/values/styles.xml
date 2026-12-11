@@ -1,13 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Stilurile aplicației. Cele care diferă în tema întunecată (cardurile) au o variantă cu
+     același nume în values-night/styles.xml. -->
 <resources>
-    <!-- Butoanele cu variantele de răspuns din QuizActivity. La afișarea răspunsului, codul le
-         schimbă fundalul (verde / roșu) și adaugă iconița ✓ / ✗. -->
+
+    <!-- ===== bara de sus: transparentă, ca degradeul să se vadă și sub ea ===== -->
+
+    <style name="Widget.MovieTrivia.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="liftOnScroll">false</item>
+    </style>
+
+    <style name="Widget.MovieTrivia.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <!-- ===== cardurile ===== -->
+
+    <style name="ShapeAppearance.MovieTrivia.CornerLarge" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">@dimen/card_corner_radius</item>
+    </style>
+
+    <!-- tema luminoasă: card alb, colțuri de 24 dp, umbră de 2 dp -->
+    <style name="Widget.MovieTrivia.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/card_background</item>
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
+    </style>
+
+    <!-- ===== butoanele: pastilă, 52 dp înălțime ===== -->
+
+    <style name="Widget.MovieTrivia.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.MovieTrivia.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.MovieTrivia.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- Butoanele cu variantele de răspuns din QuizActivity: tonale, cu colțuri de 16 dp. La
+         afișarea răspunsului, codul le schimbă fundalul (verde / roșu) și adaugă iconița ✓ / ✗. -->
     <style name="Widget.MovieTrivia.AnswerButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_marginTop">@dimen/spacing_small</item>
         <item name="android:minHeight">@dimen/answer_min_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="android:maxLines">3</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
         <item name="iconGravity">textStart</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.MovieTrivia.Answer</item>
+    </style>
+
+    <style name="ShapeAppearance.MovieTrivia.Answer" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">@dimen/answer_corner_radius</item>
+    </style>
+
+    <!-- ===== fontul: Nunito în toate stilurile de text Material 3, titlurile semibold ===== -->
+
+    <style name="TextAppearance.MovieTrivia.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="fontFamily">@font/nunito_bold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="fontFamily">@font/nunito_bold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/nunito_bold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/nunito</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/nunito</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/nunito</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <style name="TextAppearance.MovieTrivia.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/nunito_semibold</item>
+    </style>
+
+    <!-- emoji-ul unei categorii, pe cercul ei colorat (vezi ui/common/CategoryStyle.java) -->
+    <style name="Widget.MovieTrivia.CategoryEmoji" parent="Widget.AppCompat.TextView">
+        <item name="android:background">@drawable/bg_category_icon</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">@dimen/category_emoji_size</item>
+    </style>
+
+    <style name="Widget.MovieTrivia.CategoryEmoji.Small">
+        <item name="android:textSize">@dimen/category_emoji_size_small</item>
+    </style>
+
+    <!-- butonul rotund cu inițiala jucătorului, din bara ecranului principal -->
+    <style name="Widget.MovieTrivia.ProfileButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:insetLeft">@dimen/profile_button_inset</item>
+        <item name="android:insetTop">@dimen/profile_button_inset</item>
+        <item name="android:insetRight">@dimen/profile_button_inset</item>
+        <item name="android:insetBottom">@dimen/profile_button_inset</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
 </resources>
