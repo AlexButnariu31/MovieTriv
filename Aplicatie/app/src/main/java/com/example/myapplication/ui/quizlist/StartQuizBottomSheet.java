@@ -14,6 +14,7 @@ import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.BottomSheetStartQuizBinding;
 import com.example.myapplication.model.QuizWithCategories;
+import com.example.myapplication.ui.common.CategoryStyle;
 import com.example.myapplication.ui.quiz.QuizActivity;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -107,7 +108,7 @@ public class StartQuizBottomSheet extends BottomSheetDialogFragment {
             dismiss();
             return;
         }
-        binding.textIcon.setText(quiz.getIcon());
+        CategoryStyle.bindEmoji(binding.textEmoji, quiz.getMainCategory());
         binding.textTitle.setText(quiz.quiz.getTitle());
         binding.textDescription.setText(quiz.quiz.getDescription());
         binding.textCategories.setText(QuizAdapter.categoriesLine(requireContext(),

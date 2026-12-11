@@ -22,7 +22,7 @@ public final class QuizItem {
     @NonNull
     private final List<Category> categories;
     @NonNull
-    private final String icon;
+    private final Category mainCategory;
     @Nullable
     private final Double bestAverage;
     private final boolean showCategories;
@@ -31,7 +31,7 @@ public final class QuizItem {
                     boolean showCategories) {
         this.quiz = quiz.quiz;
         this.categories = Collections.unmodifiableList(quiz.getCategories());
-        this.icon = quiz.getIcon();
+        this.mainCategory = quiz.getMainCategory();
         this.bestAverage = bestAverage;
         this.showCategories = showCategories;
     }
@@ -52,10 +52,10 @@ public final class QuizItem {
         return categories;
     }
 
-    /** Iconița primei categorii a quiz-ului. */
+    /** Prima categorie a quiz-ului: de la ea vin iconița și culoarea rândului. */
     @NonNull
-    public String getIcon() {
-        return icon;
+    public Category getMainCategory() {
+        return mainCategory;
     }
 
     /** Recordul personal sau {@code null} dacă utilizatorul nu a jucat încă acest quiz. */
