@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ecranul principal: bara de sus (cu mesajul de bun venit) și grila de categorii, împărțită
-     în „Genuri” și „Colecții”.
+<!-- Ecranul principal: bara de sus (titlul, butonul rotund spre Profil, lupa, meniul ⋮
+     și mesajul de bun venit) și grila:
+     cardul „Statistici”, apoi categoriile, împărțite în „Genuri” și „Colecții”.
      Spațiul pentru barele de sistem se aplică din cod (MainActivity.applyWindowInsets). -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,15 +14,24 @@
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:liftOnScroll="true"
-        app:liftOnScrollTargetViewId="@id/recycler_categories">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:title="@string/app_name" />
+            app:title="@string/app_name">
+
+            <!-- duce la Profil; textul este inițiala jucătorului, pusă din cod -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_profile"
+                style="@style/Widget.MovieTrivia.ProfileButton"
+                android:layout_width="@dimen/profile_button_size"
+                android:layout_height="@dimen/profile_button_size"
+                android:layout_gravity="end|center_vertical"
+                android:contentDescription="@string/action_profile"
+                tools:text="A" />
+        </com.google.android.material.appbar.MaterialToolbar>
 
         <TextView
             android:id="@+id/text_welcome"
@@ -29,18 +39,9 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/spacing_medium"
             android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:paddingBottom="@dimen/spacing_small"
             android:textColor="?attr/colorPrimary"
             tools:text="Bun venit, Alex!" />
-
-        <TextView
-            android:id="@+id/text_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/spacing_medium"
-            android:text="@string/main_subtitle"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:paddingBottom="@dimen/spacing_small"
-            android:textColor="?attr/colorOnSurfaceVariant" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -50,7 +51,7 @@
         android:clipToPadding="false"
         android:padding="@dimen/grid_padding"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:itemCount="13"
+        tools:itemCount="14"
         tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         tools:listitem="@layout/item_category"
         tools:spanCount="2" />

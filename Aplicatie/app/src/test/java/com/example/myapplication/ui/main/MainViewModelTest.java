@@ -6,6 +6,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.example.myapplication.model.Category;
+import com.example.myapplication.model.PlayerStats;
 
 import org.junit.Test;
 
@@ -14,28 +15,33 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Grila ecranului principal: titlurile de grup, numărul de quiz-uri și câte sunt jucate. */
+/**
+ * Grila ecranului principal: cardul „Statistici”, titlurile de grup, numărul de quiz-uri și câte
+ * sunt jucate.
+ */
 public class MainViewModelTest {
 
     @Test
-    public void gridHasTwoGroupsWithTheirCategories() {
-        List<CategoryItem> items = MainViewModel.buildItems(null, null,
-                Collections.emptyMap(), 0);
+    public void gridStartsWithStatsThenHasTwoGroupsWithTheirCategories() {
+        List<HomeItem> items = MainViewModel.buildItems(PlayerStats.EMPTY, null,
+                Collections.emptyMap());
 
-        assertEquals(Category.ALL.size() + 2, items.size());
-        assertTrue(items.get(0).isHeader());
-        assertSame(Category.Group.GENRE, items.get(0).getGroup());
-        int collectionsHeader = Category.GENRES.size() + 1;
-        assertTrue(items.get(collectionsHeader).isHeader());
-        assertSame(Category.Group.COLLECTION, items.get(collectionsHeader).getGroup());
-        assertSame(Category.GENERAL, items.get(collectionsHeader + 1).getCategory());
+        assertEquals(Category.ALL.size() + 3, items.size());
+        assertTrue(items.get(0) instanceof HomeItem.Stats);
+        assertSame(Category.Group.GENRE, ((HomeItem.Header) items.get(1)).getGroup());
+        int collectionsHeader = Category.GENRES.size() + 2;
+        assertSame(Category.Group.COLLECTION,
+                ((HomeItem.Header) items.get(collectionsHeader)).getGroup());
+        assertSame(Category.GENERAL,
+                ((HomeItem.CategoryCard) items.get(collectionsHeader + 1)).getCategory());
     }
 
     @Test
     public void countsAreUnknownUntilTheyAreRead() {
-        for (CategoryItem item : MainViewModel.buildItems(null, null, Collections.emptyMap(), 0)) {
-            if (!item.isHeader()) {
-                assertFalse(item.isCountKnown());
+        for (HomeItem item : MainViewModel.buildItems(PlayerStats.EMPTY, null,
+                Collections.emptyMap())) {
+            if (item instanceof HomeItem.CategoryCard) {
+                assertFalse(((HomeItem.CategoryCard) item).isCountKnown());
             }
         }
     }
@@ -46,25 +52,40 @@ public class MainViewModelTest {
         counts.put("drama", 21);
         counts.put("decades", 39);
         Map<String, Integer> played = Collections.singletonMap("drama", 3);
+        PlayerStats stats = PlayerStats.EMPTY.withTotalQuizzes(98).withQuizzesPlayed(5);
 
-        List<CategoryItem> items = MainViewModel.buildItems(counts, 98, played, 5);
+        List<HomeItem> items = MainViewModel.buildItems(stats, counts, played);
 
-        CategoryItem drama = find(items, Category.DRAMA);
+        HomeItem.CategoryCard drama = find(items, Category.DRAMA);
         assertEquals(21, drama.getQuizCount());
         assertEquals(3, drama.getPlayedCount());
-        CategoryItem general = find(items, Category.GENERAL);
+        HomeItem.CategoryCard general = find(items, Category.GENERAL);
         assertEquals(98, general.getQuizCount());
         assertEquals(5, general.getPlayedCount());
         // o categorie fără quiz-uri are 0, nu „necunoscut”
-        CategoryItem disney = find(items, Category.DISNEY);
+        HomeItem.CategoryCard disney = find(items, Category.DISNEY);
         assertTrue(disney.isCountKnown());
         assertEquals(0, disney.getQuizCount());
     }
 
-    private static CategoryItem find(List<CategoryItem> items, Category category) {
-        for (CategoryItem item : items) {
-            if (item.getCategory() == category) {
-                return item;
+    @Test
+    public void statsCardCarriesThePlayerStats() {
+        PlayerStats stats = PlayerStats.EMPTY.withTotalQuizzes(98).withQuizzesPlayed(5)
+                .withAverage(7.25);
+
+        HomeItem first = MainViewModel.buildItems(stats, null, Collections.emptyMap()).get(0);
+
+        assertEquals(stats, ((HomeItem.Stats) first).getStats());
+        // același rând chiar dacă valorile se schimbă, ca DiffUtil să-l actualizeze pe loc
+        assertTrue(first.isSameAs(new HomeItem.Stats(PlayerStats.EMPTY)));
+        assertFalse(first.equals(new HomeItem.Stats(PlayerStats.EMPTY)));
+    }
+
+    private static HomeItem.CategoryCard find(List<HomeItem> items, Category category) {
+        for (HomeItem item : items) {
+            if (item instanceof HomeItem.CategoryCard
+                    && ((HomeItem.CategoryCard) item).getCategory() == category) {
+                return (HomeItem.CategoryCard) item;
             }
         }
         throw new AssertionError("lipsește " + category.getId());

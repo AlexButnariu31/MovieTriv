@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un quiz din lista unei categorii: iconița, titlul, descrierea, „10 întrebări · Mediu”,
-     categoriile (doar în lista General) și, la dreapta, insigna cu recordul personal.
+<!-- Un quiz din lista unei categorii (și din căutare): emoji-ul categoriei pe cercul ei colorat,
+     titlul, descrierea, „10 întrebări · Mediu”, categoriile (doar în lista General și în
+     căutare) și, la dreapta, insigna cu recordul personal.
      Click deschide BottomSheet-ul de start; long click deschide meniul contextual. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="?attr/materialCardViewFilledStyle"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginVertical="@dimen/list_item_spacing"
@@ -18,13 +18,13 @@
         android:padding="@dimen/spacing_medium">
 
         <TextView
-            android:id="@+id/text_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:importantForAccessibility="no"
-            android:textSize="@dimen/history_icon_size"
+            android:id="@+id/text_emoji"
+            style="@style/Widget.MovieTrivia.CategoryEmoji.Small"
+            android:layout_width="@dimen/category_icon_circle_small"
+            android:layout_height="@dimen/category_icon_circle_small"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
+            tools:backgroundTint="@color/category_drama"
             tools:text="🎭" />
 
         <TextView
@@ -34,7 +34,7 @@
             android:layout_marginHorizontal="@dimen/spacing_medium"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             app:layout_constraintEnd_toStartOf="@id/text_badge"
-            app:layout_constraintStart_toEndOf="@id/text_icon"
+            app:layout_constraintStart_toEndOf="@id/text_emoji"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Replici din drame II" />
 
@@ -73,7 +73,7 @@
             app:layout_constraintEnd_toEndOf="@id/text_title"
             app:layout_constraintStart_toStartOf="@id/text_title"
             app:layout_constraintTop_toBottomOf="@id/text_info"
-            tools:text="🎭 Dramă · 📅 Decenii"
+            tools:text="Dramă · Decenii"
             tools:visibility="visible" />
 
         <TextView

@@ -64,12 +64,21 @@ public class CategoryTest {
     }
 
     @Test
-    public void iconForUsesTheFirstCategoryInScreenOrder() {
-        assertEquals(Category.COMEDY.getIcon(),
-                Category.iconFor(Arrays.asList("decades", "comedy")));
-        assertEquals(Category.GENERAL.getIcon(), Category.iconFor(Collections.emptyList()));
-        assertEquals(Category.GENERAL.getIcon(),
-                Category.iconFor(Collections.singletonList("western")));
+    public void mainOfUsesTheFirstCategoryInScreenOrder() {
+        assertSame(Category.COMEDY, Category.mainOf(Arrays.asList("decades", "comedy")));
+        assertSame(Category.GENERAL, Category.mainOf(Collections.emptyList()));
+        assertSame(Category.GENERAL, Category.mainOf(Collections.singletonList("western")));
+    }
+
+    @Test
+    public void everyCategoryHasItsOwnEmojiAndColor() {
+        Set<String> emojis = new HashSet<>();
+        Set<Integer> colors = new HashSet<>();
+        for (Category category : Category.ALL) {
+            assertFalse(category.getEmoji().isEmpty());
+            assertTrue(emojis.add(category.getEmoji()));
+            assertTrue(colors.add(category.getColorRes()));
+        }
     }
 
     @Test(expected = IllegalArgumentException.class)

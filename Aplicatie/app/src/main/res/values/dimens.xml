@@ -8,18 +8,41 @@
     <!-- formularele (login, înregistrare) nu se întind mai mult de atât pe ecrane late / în peisaj -->
     <dimen name="form_max_width">480dp</dimen>
 
+    <!-- cardurile și butoanele (aspectul nou) -->
+    <dimen name="card_corner_radius">24dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
+    <dimen name="card_stroke_width">1dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+
+    <!-- emoji-urile categoriilor, pe un cerc colorat (în dp, ca să încapă mereu în cerc) -->
+    <dimen name="category_icon_circle">48dp</dimen>
+    <dimen name="category_icon_circle_small">40dp</dimen>
+    <dimen name="category_emoji_size">26dp</dimen>
+    <dimen name="category_emoji_size_small">22dp</dimen>
+
+    <!-- butonul rotund spre Profil: 48dp de atins, din care se văd 36dp -->
+    <dimen name="profile_button_size">48dp</dimen>
+    <dimen name="profile_button_inset">6dp</dimen>
+
     <!-- grila de categorii -->
     <dimen name="grid_padding">10dp</dimen>
     <dimen name="grid_item_margin">6dp</dimen>
-    <dimen name="category_icon_size">36sp</dimen>
 
     <!-- quiz -->
     <dimen name="answer_min_height">64dp</dimen>
+    <dimen name="answer_corner_radius">16dp</dimen>
+    <dimen name="timer_size">64dp</dimen>
+    <dimen name="timer_track_thickness">6dp</dimen>
+
+    <!-- rezultatul: scorul într-un cerc mare -->
+    <dimen name="score_circle_size">180dp</dimen>
+    <dimen name="score_circle_thickness">12dp</dimen>
 
     <!-- listele din clasament și profil -->
     <dimen name="list_item_spacing">4dp</dimen>
     <dimen name="leaderboard_position_width">48dp</dimen>
-    <dimen name="history_icon_size">28sp</dimen>
+    <!-- la text mărit, eticheta scorului trece pe două rânduri și lasă loc titlului -->
+    <dimen name="popular_score_label_max_width">96dp</dimen>
 
     <!-- lista de quiz-uri -->
     <dimen name="badge_corner_radius">8dp</dimen>

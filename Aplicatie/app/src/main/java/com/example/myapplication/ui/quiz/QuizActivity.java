@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.widget.Toast;
 
@@ -25,6 +26,7 @@ import com.example.myapplication.data.local.GamePreferences;
 import com.example.myapplication.databinding.ActivityQuizBinding;
 import com.example.myapplication.model.Question;
 import com.example.myapplication.ui.result.ResultActivity;
+import com.example.myapplication.util.ShakeDetector;
 import com.example.myapplication.util.SoundEffects;
 import com.example.myapplication.util.WindowInsetsHelper;
 import com.google.android.material.button.MaterialButton;
@@ -34,10 +36,10 @@ import java.util.List;
 
 /**
  * Ecranul de joc (etapa 6). Toată logica stă în {@link QuizViewModel}; aici doar se afișează
- * starea și se trimit răspunsurile.
+ * starea și se trimit răspunsurile. Scuturarea telefonului sare peste întrebare, o dată pe joc.
  *
  * <p>Primește prin Intent ID-ul quiz-ului (vezi {@link #start}).
- * Back cere confirmare („Părăsiți jocul?”) printr-un {@link OnBackPressedCallback}. La final se
+ * Back cere confirmare („Părăsești jocul?”) printr-un {@link OnBackPressedCallback}. La final se
  * deschide ResultActivity, iar acest ecran se închide, ca Back să nu revină în jocul terminat.</p>
  */
 public class QuizActivity extends AppCompatActivity {
@@ -60,6 +62,7 @@ public class QuizActivity extends AppCompatActivity {
     private int timerLowColor;
     @Nullable
     private SoundEffects soundEffects;
+    private ShakeDetector shakeDetector;
     @Nullable
     private AlertDialog exitDialog;
     private boolean leaving;
@@ -98,11 +101,11 @@ public class QuizActivity extends AppCompatActivity {
         timerLowColor = ContextCompat.getColor(this, R.color.md_theme_error);
         binding.progressTimer.setMax(TIMER_PROGRESS_MAX);
 
+        shakeDetector = new ShakeDetector(this, this::onShake);
         viewModel = new ViewModelProvider(this).get(QuizViewModel.class);
         viewModel.start(quizId, preferences.getSecondsPerQuestion());
         viewModel.observeQuiz(quizId).observe(this, quiz -> binding.textCategory.setText(
-                quiz == null ? "" : getString(R.string.details_title, quiz.getIcon(),
-                        quiz.quiz.getTitle())));
+                quiz == null ? "" : quiz.quiz.getTitle()));
 
         for (int i = 0; i < answerButtons.length; i++) {
             int option = i;
@@ -153,6 +156,22 @@ public class QuizActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (shakeDetector != null && !viewModel.isSkipUsed()) {
+            shakeDetector.start();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (shakeDetector != null) {
+            shakeDetector.stop();
+        }
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
         if (viewModel != null) {
             viewModel.setInBackground(true);
@@ -177,6 +196,14 @@ public class QuizActivity extends AppCompatActivity {
             soundEffects.release();
         }
         super.onDestroy();
+    }
+
+    /** Telefonul a fost scuturat: sărim peste întrebare, dacă se mai poate. */
+    private void onShake() {
+        if (viewModel.skip()) {
+            binding.getRoot().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            shakeDetector.stop(); // o singură dată pe joc
+        }
     }
 
     private void showExitDialog() {
@@ -217,8 +244,14 @@ public class QuizActivity extends AppCompatActivity {
             renderAnswer(answerButtons[i], options.get(i), i, state);
         }
 
+        // indicația stă în locul mesajului, cât întrebarea este activă și săritura e disponibilă
+        binding.textSkipHint.setVisibility(!state.isRevealed() && state.isSkipAvailable()
+                && shakeDetector.isAvailable() ? View.VISIBLE : View.INVISIBLE);
         if (!state.isRevealed()) {
             binding.textFeedback.setText(null);
+        } else if (state.isSkipped()) {
+            binding.textFeedback.setText(getString(R.string.quiz_feedback_skipped,
+                    question.getCorrectAnswer()));
         } else if (state.isTimedOut()) {
             binding.textFeedback.setText(getString(R.string.quiz_feedback_timeout,
                     question.getCorrectAnswer()));

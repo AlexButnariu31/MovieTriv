@@ -34,9 +34,12 @@ public class QuizWithCategories {
         return categories;
     }
 
-    /** Iconița primei categorii a quiz-ului (sau a categoriei General, dacă nu are niciuna). */
+    /**
+     * Prima categorie a quiz-ului (sau General, dacă nu are niciuna): de la ea vin iconița și
+     * culoarea quiz-ului în liste.
+     */
     @NonNull
-    public String getIcon() {
-        return Category.iconFor(categoryIds);
+    public Category getMainCategory() {
+        return Category.mainOf(categoryIds);
     }
 }

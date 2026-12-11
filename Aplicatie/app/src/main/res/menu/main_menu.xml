@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Options Menu-ul ecranului principal. -->
+<!-- Options Menu-ul ecranului principal: lupa și meniul ⋮. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:context=".ui.main.MainActivity">
     <item
-        android:id="@+id/action_leaderboard"
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
         android:orderInCategory="10"
-        android:title="@string/action_leaderboard"
-        app:showAsAction="never" />
+        android:title="@string/action_search"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_profile"
         android:orderInCategory="20"

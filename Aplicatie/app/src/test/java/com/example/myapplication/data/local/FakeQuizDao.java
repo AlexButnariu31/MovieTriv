@@ -93,7 +93,7 @@ public class FakeQuizDao extends QuizDao {
     @Override
     public LiveData<List<QuizWithCategories>> search(@NonNull String text,
                                                     @Nullable String categoryId) {
-        calls.add("search:" + text);
+        calls.add("search:" + text + "|" + categoryId);
         return null;
     }
 }

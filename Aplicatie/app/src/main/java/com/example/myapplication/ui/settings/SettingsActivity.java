@@ -34,7 +34,7 @@ public class SettingsActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (view, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, 0, bars.right, 0);
+            view.setPadding(bars.left, 0, bars.right, bars.bottom);
             binding.appBar.setPadding(0, bars.top, 0, 0);
             return insets;
         });

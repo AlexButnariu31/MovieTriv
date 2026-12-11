@@ -21,6 +21,7 @@ import com.example.myapplication.databinding.ItemQuizBinding;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.model.Question;
 import com.example.myapplication.model.Quiz;
+import com.example.myapplication.ui.common.CategoryStyle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -98,13 +99,12 @@ public class QuizAdapter extends ListAdapter<QuizItem, QuizAdapter.ViewHolder> {
                 context.getString(difficultyLabel(quiz.getDifficulty())));
     }
 
-    /** „💥 Acțiune · 📅 Decenii”. */
+    /** „Acțiune · Decenii”. */
     @NonNull
     public static String categoriesLine(@NonNull Context context, @NonNull List<Category> categories) {
         List<String> names = new ArrayList<>(categories.size());
         for (Category category : categories) {
-            names.add(context.getString(R.string.details_title, category.getIcon(),
-                    context.getString(category.getTitleRes())));
+            names.add(context.getString(category.getTitleRes()));
         }
         return String.join(context.getString(R.string.list_separator), names);
     }
@@ -144,7 +144,7 @@ public class QuizAdapter extends ListAdapter<QuizItem, QuizAdapter.ViewHolder> {
             this.item = item;
             Context context = binding.getRoot().getContext();
             Quiz quiz = item.getQuiz();
-            binding.textIcon.setText(item.getIcon());
+            CategoryStyle.bindEmoji(binding.textEmoji, item.getMainCategory());
             binding.textTitle.setText(quiz.getTitle());
             binding.textDescription.setText(quiz.getDescription());
             binding.textInfo.setText(infoLine(context, quiz));
@@ -159,7 +159,7 @@ public class QuizAdapter extends ListAdapter<QuizItem, QuizAdapter.ViewHolder> {
                     : context.getString(R.string.quiz_record_badge, best));
             binding.textBadge.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(
                     context, best == null
-                            ? R.color.md_theme_surface
+                            ? R.color.md_theme_surfaceContainerHigh
                             : R.color.md_theme_secondaryContainer)));
             binding.textBadge.setTextColor(ContextCompat.getColor(context, best == null
                     ? R.color.md_theme_onSurfaceVariant

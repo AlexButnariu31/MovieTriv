@@ -9,6 +9,11 @@
     <!-- Notificarea zilnică de reamintire; de la Android 13 se cere din Setări, la pornirea ei -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Scuturarea telefonului în joc; aplicația merge și fără accelerometru -->
+    <uses-feature
+        android:name="android.hardware.sensor.accelerometer"
+        android:required="false" />
+
     <application
         android:name=".MovieTriviaApp"
         android:allowBackup="true"
@@ -19,6 +24,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MovieTrivia">
+
+        <!-- Google Play Services descarcă din timp fonturile aplicației (Nunito, res/font/). -->
+        <meta-data
+            android:name="preloaded_fonts"
+            android:resource="@array/preloaded_fonts" />
 
         <!-- Ecranul de pornire: trece direct la MainActivity dacă utilizatorul este logat. -->
         <activity
@@ -45,6 +55,13 @@
             android:name=".ui.quizlist.QuizListActivity"
             android:exported="false"
             android:parentActivityName=".ui.main.MainActivity" />
+
+        <!-- Căutarea pornește cu tastatura deschisă; lista se ridică deasupra ei (SearchActivity). -->
+        <activity
+            android:name=".ui.search.SearchActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <!-- Jocul își păstrează starea la rotire prin QuizViewModel (fără configChanges). -->
         <activity

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rezultatul partidei. Elementele formează un lanț vertical centrat, ca în ecranul de login;
-     ScrollView-ul permite derularea în peisaj. -->
+<!-- Rezultatul partidei: titlul, scorul într-un cerc mare (inelul arată procentul de răspunsuri
+     corecte), insigna aurie „Record nou!”, detaliile și butoanele. Elementele formează un lanț
+     vertical centrat; ScrollView-ul permite derularea în peisaj. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -38,64 +39,98 @@
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurfaceVariant"
-            app:layout_constraintBottom_toTopOf="@id/text_score_label"
+            app:layout_constraintBottom_toTopOf="@id/layout_score"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/text_headline"
             app:layout_constraintWidth_max="@dimen/form_max_width"
-            tools:text="Categoria: 🎭 Dramă" />
+            tools:text="Quiz: Replici de comedie" />
 
-        <TextView
-            android:id="@+id/text_score_label"
-            android:layout_width="0dp"
+        <!-- scorul într-un cerc mare: inelul arată procentul de răspunsuri corecte -->
+        <FrameLayout
+            android:id="@+id/layout_score"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_large"
-            android:gravity="center"
-            android:text="@string/result_score_label"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            app:layout_constraintBottom_toTopOf="@id/text_score"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_category"
-            app:layout_constraintWidth_max="@dimen/form_max_width" />
-
-        <TextView
-            android:id="@+id/text_score"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceDisplayLarge"
-            android:textColor="?attr/colorPrimary"
+            android:focusable="true"
+            android:screenReaderFocusable="true"
             app:layout_constraintBottom_toTopOf="@id/text_max_score"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_score_label"
-            app:layout_constraintWidth_max="@dimen/form_max_width"
-            tools:text="2.415" />
+            app:layout_constraintTop_toBottomOf="@id/text_category">
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progress_correct"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:max="100"
+                app:indicatorColor="?attr/colorSecondary"
+                app:indicatorSize="@dimen/score_circle_size"
+                app:trackColor="?attr/colorSurfaceContainerHighest"
+                app:trackCornerRadius="@dimen/score_circle_thickness"
+                app:trackThickness="@dimen/score_circle_thickness"
+                tools:progress="70" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/text_score_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/result_score_label"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/text_score"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceDisplaySmall"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="1.208" />
+
+                <TextView
+                    android:id="@+id/text_percent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorSecondary"
+                    tools:text="70% corecte" />
+            </LinearLayout>
+        </FrameLayout>
 
         <TextView
             android:id="@+id/text_max_score"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintBottom_toTopOf="@id/card_new_record"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_score"
+            app:layout_constraintTop_toBottomOf="@id/layout_score"
             app:layout_constraintWidth_max="@dimen/form_max_width"
-            tools:text="din 3500 posibile" />
+            tools:text="din 1750 posibile" />
 
-        <!-- Apare doar la record personal; liveRegion îl anunță și în TalkBack. -->
-        <com.google.android.material.card.MaterialCardView
+        <!-- Apare doar la record personal: o insignă aurie și explicația ei; liveRegion îl
+             anunță și în TalkBack. -->
+        <LinearLayout
             android:id="@+id/card_new_record"
-            style="?attr/materialCardViewFilledStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_medium"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:orientation="vertical"
             android:visibility="gone"
-            app:cardBackgroundColor="?attr/colorTertiaryContainer"
             app:layout_constraintBottom_toTopOf="@id/card_stats"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -103,35 +138,29 @@
             app:layout_constraintWidth_max="@dimen/form_max_width"
             tools:visibility="visible">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/text_new_record"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_record_badge"
+                android:paddingHorizontal="@dimen/spacing_medium"
+                android:paddingVertical="@dimen/spacing_small"
+                android:text="@string/result_new_record"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/record_badge_text" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_medium">
-
-                <TextView
-                    android:id="@+id/text_new_record"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/result_new_record"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:textColor="?attr/colorOnTertiaryContainer" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="@string/result_new_record_detail"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnTertiaryContainer" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                android:text="@string/result_new_record_detail"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_stats"
-            style="?attr/materialCardViewFilledStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_large"
@@ -152,7 +181,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
-                    tools:text="Răspunsuri corecte: 15 din 20" />
+                    tools:text="Răspunsuri corecte: 7 din 10" />
+
+                <TextView
+                    android:id="@+id/text_skipped"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:visibility="gone"
+                    tools:text="Întrebări sărite: 1"
+                    tools:visibility="visible" />
 
                 <TextView
                     android:id="@+id/text_average"
@@ -178,7 +217,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_leaderboard"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.MovieTrivia.Button.Tonal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"

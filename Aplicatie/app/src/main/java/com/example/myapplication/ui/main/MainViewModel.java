@@ -12,9 +12,11 @@ import androidx.lifecycle.MediatorLiveData;
 import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.data.local.GameHistoryDao;
 import com.example.myapplication.data.local.QuizDao;
+import com.example.myapplication.data.repository.PlayerStatsLiveData;
 import com.example.myapplication.data.repository.QuizRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
 import com.example.myapplication.model.Category;
+import com.example.myapplication.model.PlayerStats;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.util.ArrayList;
@@ -24,22 +26,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Starea ecranului principal: grila de categorii, împărțită în „Genuri” și „Colecții”, cu
- * numărul de quiz-uri din fiecare categorie și câte dintre ele a jucat utilizatorul.
+ * Starea ecranului principal, de sus în jos: cardul „Statistici” (scorul total, partidele,
+ * quiz-urile terminate), grupul „Genuri” și grupul „Colecții”, fiecare card de categorie cu
+ * numărul de quiz-uri și câte dintre ele a jucat utilizatorul.
  *
- * <p>Lista se recalculează (MediatorLiveData) când se schimbă oricare dintre surse: numărul de
- * quiz-uri (după încărcarea lor din assets) sau istoricul partidelor din Room.</p>
+ * <p>Lista se recalculează (MediatorLiveData) când se schimbă oricare dintre surse: profilul din
+ * Firestore, numărul de quiz-uri sau istoricul partidelor din Room.</p>
  */
 public class MainViewModel extends AndroidViewModel {
 
-    private final MediatorLiveData<List<CategoryItem>> categories = new MediatorLiveData<>();
+    private final MediatorLiveData<List<HomeItem>> items = new MediatorLiveData<>();
 
+    private PlayerStats stats = PlayerStats.EMPTY;
     @Nullable
     private Map<String, Integer> quizCounts;
-    @Nullable
-    private Integer totalQuizzes;
     private Map<String, Integer> played = Collections.emptyMap();
-    private int totalPlayed;
 
     public MainViewModel(@NonNull Application application) {
         super(application);
@@ -49,65 +50,64 @@ public class MainViewModel extends AndroidViewModel {
         FirebaseUser user = app.getAuthRepository().getCurrentUser();
         String uid = user == null ? "" : user.getUid();
 
-        categories.addSource(quizRepository.observeCategoryCounts(), rows -> {
+        items.addSource(new PlayerStatsLiveData(app.getAuthRepository(), scoreRepository,
+                quizRepository, uid), value -> {
+            stats = value;
+            rebuild();
+        });
+        items.addSource(quizRepository.observeCategoryCounts(), rows -> {
             quizCounts = countsOf(rows);
             rebuild();
         });
-        categories.addSource(quizRepository.observeQuizCount(), count -> {
-            totalQuizzes = count;
-            rebuild();
-        });
         if (!uid.isEmpty()) {
-            categories.addSource(scoreRepository.observePlayedPerCategory(uid), rows -> {
+            items.addSource(scoreRepository.observePlayedPerCategory(uid), rows -> {
                 played = playedOf(rows);
-                rebuild();
-            });
-            categories.addSource(scoreRepository.observePlayedQuizCount(uid), count -> {
-                totalPlayed = count == null ? 0 : count;
                 rebuild();
             });
         }
         rebuild();
     }
 
-    /** Titlurile de grup și cardurile categoriilor, în ordinea de pe ecran. */
+    /** Rândurile grilei, în ordinea de pe ecran. */
     @NonNull
-    public LiveData<List<CategoryItem>> getCategories() {
-        return categories;
+    public LiveData<List<HomeItem>> getItems() {
+        return items;
     }
 
     private void rebuild() {
-        categories.setValue(buildItems(quizCounts, totalQuizzes, played, totalPlayed));
+        items.setValue(buildItems(stats, quizCounts, played));
     }
 
     /**
-     * Grila: titlul „Genuri”, cele 6 genuri, titlul „Colecții” și cele 5 colecții. General
-     * numără toate quiz-urile; cât timp numerele nu sunt citite, cardurile arată „Se încarcă…”.
+     * Grila: cardul „Statistici”, titlul „Genuri”, cele 6 genuri, titlul „Colecții” și cele 5
+     * colecții. General numără toate quiz-urile și toate quiz-urile jucate; cât timp numerele
+     * nu sunt citite, cardurile arată „Se încarcă…”.
      */
     @VisibleForTesting
     @NonNull
-    static List<CategoryItem> buildItems(@Nullable Map<String, Integer> quizCounts,
-                                         @Nullable Integer totalQuizzes,
-                                         @NonNull Map<String, Integer> played, int totalPlayed) {
-        List<CategoryItem> items = new ArrayList<>(Category.ALL.size() + 2);
+    static List<HomeItem> buildItems(@NonNull PlayerStats stats,
+                                     @Nullable Map<String, Integer> quizCounts,
+                                     @NonNull Map<String, Integer> played) {
+        List<HomeItem> items = new ArrayList<>(Category.ALL.size() + 3);
+        items.add(new HomeItem.Stats(stats));
         Category.Group group = null;
         for (Category category : Category.ALL) {
             if (category.getGroup() != group) {
                 group = category.getGroup();
-                items.add(CategoryItem.header(group));
+                items.add(new HomeItem.Header(group));
             }
             int count;
             int playedCount;
             if (category.isAll()) {
-                count = totalQuizzes == null ? CategoryItem.UNKNOWN_COUNT : totalQuizzes;
-                playedCount = totalPlayed;
+                count = stats.isQuizCountKnown() ? stats.getTotalQuizzes() : HomeItem.UNKNOWN_COUNT;
+                playedCount = stats.getQuizzesPlayed();
             } else {
                 Integer value = quizCounts == null ? null : quizCounts.get(category.getId());
-                count = quizCounts == null ? CategoryItem.UNKNOWN_COUNT : value == null ? 0 : value;
+                count = quizCounts == null ? HomeItem.UNKNOWN_COUNT : value == null ? 0 : value;
                 Integer playedValue = played.get(category.getId());
                 playedCount = playedValue == null ? 0 : playedValue;
             }
-            items.add(CategoryItem.category(category, count, playedCount));
+            items.add(new HomeItem.CategoryCard(category, count, playedCount));
         }
         return Collections.unmodifiableList(items);
     }

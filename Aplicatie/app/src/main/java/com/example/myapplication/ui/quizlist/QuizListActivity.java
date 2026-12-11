@@ -4,10 +4,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -19,30 +20,30 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityQuizListBinding;
 import com.example.myapplication.model.Category;
-import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
+import com.example.myapplication.ui.common.CategoryStyle;
+import com.example.myapplication.ui.search.SearchActivity;
 
 /**
  * Lista de quiz-uri a unei categorii, deschisă din grila ecranului principal. Pentru General
  * apar toate quiz-urile, fiecare cu categoriile lui.
  *
  * <ul>
- *   <li>click pe un quiz → {@link StartQuizBottomSheet};</li>
- *   <li>long click → meniu contextual: Detalii, Joacă, Clasamentul quiz-ului, Resetează
- *   istoricul local.</li>
+ *   <li>antetul: iconița, descrierea categoriei și „8 quiz-uri · 3 jucate”;</li>
+ *   <li>lupa din bara de sus → {@link SearchActivity}, cu această categorie deja aleasă;</li>
+ *   <li>click pe un quiz → {@link StartQuizBottomSheet}; long click → meniul contextual
+ *   ({@link QuizActions}).</li>
  * </ul>
  *
  * <p>După o partidă, „Alte quiz-uri” și Back din ecranul de rezultat revin aici, cu recordul
  * actualizat (lista urmărește istoricul din Room).</p>
  */
-public class QuizListActivity extends AppCompatActivity implements QuizAdapter.Listener {
+public class QuizListActivity extends AppCompatActivity {
 
     private static final String TAG = "QuizListActivity";
     private static final String EXTRA_CATEGORY_ID = "com.example.myapplication.extra.CATEGORY_ID";
 
     private ActivityQuizListBinding binding;
-    private QuizListViewModel viewModel;
+    private Category category;
 
     /** Deschide lista de quiz-uri a categoriei date. */
     public static void start(@NonNull Context context, @NonNull String categoryId) {
@@ -53,7 +54,7 @@ public class QuizListActivity extends AppCompatActivity implements QuizAdapter.L
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Category category = Category.findById(getIntent().getStringExtra(EXTRA_CATEGORY_ID));
+        category = Category.findById(getIntent().getStringExtra(EXTRA_CATEGORY_ID));
         if (category == null) {
             Log.w(TAG, "Categorie necunoscută: " + getIntent().getStringExtra(EXTRA_CATEGORY_ID));
             finish();
@@ -67,75 +68,43 @@ public class QuizListActivity extends AppCompatActivity implements QuizAdapter.L
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle(getString(R.string.details_title, category.getIcon(),
-                    getString(category.getTitleRes())));
+            getSupportActionBar().setTitle(category.getTitleRes());
         }
+        CategoryStyle.bindEmoji(binding.textEmoji, category);
         binding.textDescription.setText(category.getDescriptionRes());
 
-        QuizAdapter adapter = new QuizAdapter(this);
+        QuizListViewModel viewModel = new ViewModelProvider(this).get(QuizListViewModel.class);
+        viewModel.init(category);
+        QuizAdapter adapter = new QuizAdapter(new QuizActions(this, viewModel, binding.main));
         binding.recyclerQuizzes.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerQuizzes.setAdapter(adapter);
 
-        viewModel = new ViewModelProvider(this).get(QuizListViewModel.class);
-        viewModel.init(category);
         viewModel.getQuizzes().observe(this, items -> {
             adapter.submitList(items);
             binding.progress.setVisibility(View.GONE);
             binding.textEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-        });
-        viewModel.getHistoryReset().observe(this, event -> {
-            QuizListViewModel.HistoryReset reset = event.getContentIfNotHandled();
-            if (reset != null) {
-                Snackbar.make(binding.main, reset.deletedGames == 0
-                        ? getString(R.string.history_empty, reset.quizTitle)
-                        : getResources().getQuantityString(R.plurals.history_deleted,
-                        reset.deletedGames, reset.deletedGames, reset.quizTitle),
-                        Snackbar.LENGTH_LONG).show();
-            }
+            int played = QuizListViewModel.countPlayed(items);
+            binding.textProgress.setText(getString(R.string.category_quiz_progress,
+                    getResources().getQuantityString(R.plurals.quiz_count, items.size(),
+                            items.size()),
+                    getResources().getQuantityString(R.plurals.quiz_played_count, played,
+                            played)));
         });
     }
 
     @Override
-    public void onQuizClick(@NonNull QuizItem item) {
-        StartQuizBottomSheet.showFor(getSupportFragmentManager(), item.getId());
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_quiz_list, menu);
+        return true;
     }
 
     @Override
-    public void onQuizMenuItem(@NonNull QuizItem item, @IdRes int menuItemId) {
-        if (menuItemId == R.id.action_details) {
-            showDetailsDialog(item);
-        } else if (menuItemId == R.id.action_play) {
-            onQuizClick(item);
-        } else if (menuItemId == R.id.action_quiz_leaderboard) {
-            LeaderboardActivity.start(this, item.getId());
-        } else if (menuItemId == R.id.action_reset_history) {
-            confirmResetHistory(item);
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_search) {
+            SearchActivity.start(this, category.isAll() ? null : category.getId());
+            return true;
         }
-    }
-
-    private void showDetailsDialog(@NonNull QuizItem item) {
-        Double best = item.getBestAverage();
-        String bestText = best == null
-                ? getString(R.string.details_best_none)
-                : getString(R.string.details_best_value, best);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.details_title, item.getIcon(),
-                        item.getQuiz().getTitle()))
-                .setMessage(getString(R.string.details_message, item.getQuiz().getDescription(),
-                        QuizAdapter.categoriesLine(this, item.getCategories()),
-                        QuizAdapter.infoLine(this, item.getQuiz()), bestText))
-                .setPositiveButton(R.string.action_play, (dialog, which) -> onQuizClick(item))
-                .setNegativeButton(R.string.action_close, null)
-                .show();
-    }
-
-    private void confirmResetHistory(@NonNull QuizItem item) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.reset_confirm_title)
-                .setMessage(getString(R.string.reset_confirm_message, item.getQuiz().getTitle()))
-                .setPositiveButton(R.string.action_reset, (dialog, which) -> viewModel.resetHistory(item))
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+        return super.onOptionsItemSelected(item);
     }
 
     /**

@@ -19,6 +19,7 @@ import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.data.repository.LeaderboardRepository;
 import com.example.myapplication.data.repository.QuizRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
+import com.example.myapplication.util.GoogleSignIn;
 import com.example.myapplication.util.NetworkMonitor;
 import com.example.myapplication.util.NotificationHelper;
 import com.example.myapplication.util.ReminderScheduler;
@@ -55,6 +56,7 @@ public class MovieTriviaApp extends Application {
     private LeaderboardRepository leaderboardRepository;
     private GamePreferences gamePreferences;
     private AuthRepository authRepository;
+    private GoogleSignIn googleSignIn;
 
     /** Instanța aplicației, pornind de la orice Context (Activity, ViewModel etc.). */
     @NonNull
@@ -157,8 +159,16 @@ public class MovieTriviaApp extends Application {
     public synchronized AuthRepository getAuthRepository() {
         if (authRepository == null) {
             authRepository = new AuthRepository(FirebaseAuth.getInstance(),
-                    FirebaseFirestore.getInstance());
+                    FirebaseFirestore.getInstance(), getGoogleSignIn());
         }
         return authRepository;
+    }
+
+    @NonNull
+    public synchronized GoogleSignIn getGoogleSignIn() {
+        if (googleSignIn == null) {
+            googleSignIn = new GoogleSignIn(this);
+        }
+        return googleSignIn;
     }
 }

@@ -82,6 +82,14 @@ public interface GameHistoryDao {
     LiveData<Integer> observePlayedQuizCount(@NonNull String uid);
 
     /**
+     * Media pe întrebare a tuturor partidelor utilizatorului de pe acest telefon (Statistici)
+     * sau {@code null} dacă nu a jucat încă nimic.
+     */
+    @Query("SELECT CAST(SUM(score) AS REAL) / SUM(questionCount) FROM game_history"
+            + " WHERE uid = :uid AND questionCount > 0")
+    LiveData<Double> observeAveragePerQuestion(@NonNull String uid);
+
+    /**
      * „Resetează istoricul local” pentru un quiz. Clasamentul din Firestore nu este atins.
      * Întoarce numărul de partide șterse. Se apelează de pe un fir secundar.
      */
@@ -113,10 +121,10 @@ public interface GameHistoryDao {
         @Nullable
         public String categoryIds;
 
-        /** Iconița quiz-ului, aleasă ca în lista de quiz-uri. */
+        /** Prima categorie a quiz-ului (iconița și culoarea), aleasă ca în lista de quiz-uri. */
         @NonNull
-        public String getIcon() {
-            return Category.iconFor(categoryIds == null
+        public Category getMainCategory() {
+            return Category.mainOf(categoryIds == null
                     ? Collections.emptyList()
                     : Arrays.asList(categoryIds.split(",")));
         }

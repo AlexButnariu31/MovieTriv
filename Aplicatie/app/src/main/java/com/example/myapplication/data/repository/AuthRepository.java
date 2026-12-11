@@ -9,17 +9,20 @@ import androidx.annotation.StringRes;
 import com.example.myapplication.R;
 import com.example.myapplication.model.LeaderboardEntry;
 import com.example.myapplication.model.UserProfile;
+import com.example.myapplication.util.GoogleSignIn;
 import com.example.myapplication.util.Validators;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
+import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -33,7 +36,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Autentificarea cu Firebase Authentication (email + parolă) și profilul public din Firestore
+ * Autentificarea cu Firebase Authentication (email + parolă sau cont Google) și profilul public
+ * din Firestore
  * ({@code users/{uid}}).
  *
  * <p>Toate operațiile sunt asincrone: rezultatul vine prin {@link Callback}, pe firul principal.
@@ -68,10 +72,13 @@ public class AuthRepository {
 
     private final FirebaseAuth auth;
     private final FirebaseFirestore db;
+    private final GoogleSignIn googleSignIn;
 
-    public AuthRepository(@NonNull FirebaseAuth auth, @NonNull FirebaseFirestore db) {
+    public AuthRepository(@NonNull FirebaseAuth auth, @NonNull FirebaseFirestore db,
+                          @NonNull GoogleSignIn googleSignIn) {
         this.auth = auth;
         this.db = db;
+        this.googleSignIn = googleSignIn;
         // emailurile trimise de Firebase (de exemplu, resetarea parolei) vor fi în română
         auth.setLanguageCode("ro");
     }
@@ -93,27 +100,44 @@ public class AuthRepository {
      */
     public void signIn(@NonNull String email, @NonNull String password, @NonNull Callback callback) {
         auth.signInWithEmailAndPassword(email.trim(), password)
-                .addOnSuccessListener(result -> {
-                    FirebaseUser user = result.getUser();
-                    if (user == null) {
-                        callback.onError(R.string.auth_error_generic);
+                .addOnSuccessListener(result -> onSignedIn(result, callback))
+                .addOnFailureListener(e -> fail("signIn", e, callback));
+    }
+
+    /**
+     * Autentificarea cu un cont Google (taskul 44), cu tokenul primit de la {@link GoogleSignIn}.
+     * La prima conectare Firebase creează singur contul, iar profilul public primește numele
+     * contului Google, adaptat la regulile numelui afișat.
+     */
+    public void signInWithGoogle(@NonNull String idToken, @NonNull Callback callback) {
+        auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
+                .addOnSuccessListener(result -> onSignedIn(result, callback))
+                .addOnFailureListener(e -> {
+                    Log.w(TAG, "signInWithGoogle a eșuat", e);
+                    callback.onError(googleMessageFor(e));
+                });
+    }
+
+    /** Pasul comun celor două autentificări: profilul din Firestore trebuie să existe. */
+    private void onSignedIn(@NonNull AuthResult result, @NonNull Callback callback) {
+        FirebaseUser user = result.getUser();
+        if (user == null) {
+            callback.onError(R.string.auth_error_generic);
+            return;
+        }
+        ensureUserProfile(user)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> {
+                    if (isOffline(e)) {
+                        Log.w(TAG, "signIn: Firestore indisponibil, profilul se verifică la următoarea pornire", e);
+                        callback.onSuccess();
                         return;
                     }
-                    ensureUserProfile(user)
-                            .addOnSuccessListener(unused -> callback.onSuccess())
-                            .addOnFailureListener(e -> {
-                                if (isOffline(e)) {
-                                    Log.w(TAG, "signIn: Firestore indisponibil, profilul se verifică la următoarea pornire", e);
-                                    callback.onSuccess();
-                                    return;
-                                }
-                                // de exemplu, regulile Firestore resping cererea
-                                Log.w(TAG, "signIn: profilul nu a putut fi verificat", e);
-                                auth.signOut();
-                                callback.onError(R.string.auth_error_profile_load);
-                            });
-                })
-                .addOnFailureListener(e -> fail("signIn", e, callback));
+                    // de exemplu, regulile Firestore resping cererea
+                    Log.w(TAG, "signIn: profilul nu a putut fi verificat", e);
+                    signOut();
+                    callback.onError(R.string.auth_error_profile_load);
+                });
     }
 
     /**
@@ -170,8 +194,10 @@ public class AuthRepository {
                 .addOnFailureListener(e -> fail("sendPasswordReset", e, callback));
     }
 
+    /** Deconectarea completă: din Firebase și, dacă a fost folosit, din contul Google ales. */
     public void signOut() {
         auth.signOut();
+        googleSignIn.forgetAccount();
     }
 
     /**
@@ -318,5 +344,16 @@ public class AuthRepository {
                     : R.string.auth_error_invalid_credentials;
         }
         return R.string.auth_error_generic;
+    }
+
+    /** Ca {@link #messageFor}, dar fără mesajele despre email și parolă. */
+    @StringRes
+    static int googleMessageFor(@NonNull Exception e) {
+        int message = messageFor(e);
+        return message == R.string.auth_error_network
+                || message == R.string.auth_error_too_many_requests
+                || message == R.string.auth_error_user_disabled
+                || message == R.string.auth_error_email_in_use
+                ? message : R.string.auth_error_google;
     }
 }

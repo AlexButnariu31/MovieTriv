@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Insigna aurie „Record nou!” din ecranul de rezultat: o pastilă aurie. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/record_badge" />
+    <corners android:radius="@dimen/card_corner_radius" />
+</shape>

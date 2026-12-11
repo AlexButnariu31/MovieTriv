@@ -38,6 +38,7 @@ public class ResultActivity extends AppCompatActivity {
     private static final String EXTRA_QUIZ_ID = "com.example.myapplication.extra.QUIZ_ID";
     private static final String EXTRA_QUESTION_COUNT = "com.example.myapplication.extra.QUESTION_COUNT";
     private static final String EXTRA_CORRECT_COUNT = "com.example.myapplication.extra.CORRECT_COUNT";
+    private static final String EXTRA_SKIPPED_COUNT = "com.example.myapplication.extra.SKIPPED_COUNT";
     private static final String EXTRA_SCORE = "com.example.myapplication.extra.SCORE";
 
     public static void start(@NonNull Context context, @NonNull QuizResult result) {
@@ -45,7 +46,8 @@ public class ResultActivity extends AppCompatActivity {
                 .putExtra(EXTRA_QUIZ_ID, result.getQuizId())
                 .putExtra(EXTRA_QUESTION_COUNT, result.getQuestionCount())
                 .putExtra(EXTRA_CORRECT_COUNT, result.getCorrectCount())
-                .putExtra(EXTRA_SCORE, result.getScore()));
+                .putExtra(EXTRA_SCORE, result.getScore())
+                .putExtra(EXTRA_SKIPPED_COUNT, result.getSkippedCount()));
     }
 
     @Override
@@ -56,6 +58,7 @@ public class ResultActivity extends AppCompatActivity {
         int questionCount = intent.getIntExtra(EXTRA_QUESTION_COUNT, 0);
         int correctCount = intent.getIntExtra(EXTRA_CORRECT_COUNT, 0);
         int score = intent.getIntExtra(EXTRA_SCORE, 0);
+        int skippedCount = intent.getIntExtra(EXTRA_SKIPPED_COUNT, 0);
         if (quizId == null || questionCount <= 0) {
             Log.w(TAG, "Extras invalide: quiz=" + quizId + ", întrebări=" + questionCount);
             finish();
@@ -75,20 +78,31 @@ public class ResultActivity extends AppCompatActivity {
         binding.textMaxScore.setText(getResources().getQuantityString(R.plurals.result_max_score,
                 maxScore, numbers.format(maxScore)));
         binding.textCorrect.setText(getString(R.string.result_correct, correctCount, questionCount));
+        binding.textSkipped.setVisibility(skippedCount > 0 ? View.VISIBLE : View.GONE);
+        binding.textSkipped.setText(getString(R.string.result_skipped, skippedCount));
+        // inelul din jurul scorului: procentul de răspunsuri corecte
+        int percent = Math.round(correctCount * 100f / questionCount);
+        binding.progressCorrect.setProgress(percent);
+        binding.textPercent.setText(getString(R.string.result_percent_correct, percent));
+        binding.layoutScore.setContentDescription(getString(R.string.result_score_description,
+                numbers.format(score), percent));
         binding.textAverage.setText(getString(R.string.result_average,
                 ScoreCalculator.average(score, questionCount)));
 
         ResultViewModel viewModel = new ViewModelProvider(this).get(ResultViewModel.class);
         viewModel.observeQuiz(quizId).observe(this, quiz -> binding.textCategory.setText(
-                quiz == null ? "" : getString(R.string.result_quiz,
-                        getString(R.string.details_title, quiz.getIcon(), quiz.quiz.getTitle()))));
-        viewModel.saveOnce(new QuizResult(quizId, questionCount, correctCount, score));
+                quiz == null ? "" : getString(R.string.result_quiz, quiz.quiz.getTitle())));
+        viewModel.saveOnce(new QuizResult(quizId, questionCount, correctCount, score,
+                skippedCount));
         viewModel.getNewRecord().observe(this, newRecord ->
                 binding.cardNewRecord.setVisibility(Boolean.TRUE.equals(newRecord) ? View.VISIBLE : View.GONE));
         viewModel.getMessage().observe(this, event -> {
             Integer text = event.getContentIfNotHandled();
             if (text != null) {
-                Snackbar.make(binding.main, text, Snackbar.LENGTH_LONG).show();
+                // mesajele au până la 4 rânduri; implicit, Snackbar-ul taie textul după două
+                Snackbar.make(binding.main, text, Snackbar.LENGTH_LONG)
+                        .setTextMaxLines(4)
+                        .show();
             }
         });
 

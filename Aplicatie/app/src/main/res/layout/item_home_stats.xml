@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cardul „Statistici” de pe ecranul principal, pe toată lățimea grilei: scorul total,
+     partidele jucate, quiz-urile terminate și butonul „Vezi statisticile”, care deschide
+     ecranul Statistici (LeaderboardActivity). -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/grid_item_margin">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_medium">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_small"
+            android:accessibilityHeading="true"
+            android:drawablePadding="@dimen/spacing_small"
+            android:gravity="center_vertical"
+            android:text="@string/stats_card_title"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            app:drawableStartCompat="@drawable/ic_stats"
+            app:drawableTint="?attr/colorSecondary" />
+
+        <include
+            android:id="@+id/stats"
+            layout="@layout/view_player_stats" />
+
+        <Button
+            android:id="@+id/button_view_stats"
+            style="@style/Widget.MovieTrivia.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="@dimen/spacing_medium"
+            android:text="@string/action_view_stats" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

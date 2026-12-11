@@ -43,6 +43,42 @@
         <item name="colorOnSurfaceInverse">@color/md_theme_inverseOnSurface</item>
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+
+        <!-- fundalul în degrade, vizibil și sub bara de sus (transparentă) -->
+        <item name="android:windowBackground">@drawable/bg_app</item>
+        <item name="appBarLayoutStyle">@style/Widget.MovieTrivia.AppBarLayout</item>
+        <item name="toolbarStyle">@style/Widget.MovieTrivia.Toolbar</item>
+
+        <!-- colțuri de 24 dp pentru carduri (styles.xml) -->
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.MovieTrivia.CornerLarge</item>
+
+        <!-- toate variantele de card arată la fel: albe cu umbră sau violet cu contur -->
+        <item name="materialCardViewStyle">@style/Widget.MovieTrivia.Card</item>
+        <item name="materialCardViewElevatedStyle">@style/Widget.MovieTrivia.Card</item>
+        <item name="materialCardViewFilledStyle">@style/Widget.MovieTrivia.Card</item>
+        <item name="materialCardViewOutlinedStyle">@style/Widget.MovieTrivia.Card</item>
+
+        <!-- butoane-pastilă înalte de 52 dp -->
+        <item name="materialButtonStyle">@style/Widget.MovieTrivia.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.MovieTrivia.Button.Outlined</item>
+
+        <!-- fontul Nunito (res/font/), cu titlurile semibold -->
+        <item name="fontFamily">@font/nunito</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.MovieTrivia.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.MovieTrivia.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.MovieTrivia.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.MovieTrivia.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.MovieTrivia.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.MovieTrivia.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.MovieTrivia.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.MovieTrivia.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.MovieTrivia.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.MovieTrivia.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.MovieTrivia.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.MovieTrivia.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.MovieTrivia.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.MovieTrivia.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.MovieTrivia.LabelSmall</item>
     </style>
 
     <style name="Theme.MovieTrivia" parent="Base.Theme.MovieTrivia">

@@ -93,4 +93,15 @@ public class QuizRepositoryTest {
         assertEquals(Arrays.asList("all", "category:drama"), quizDao.calls);
         assertTrue(Category.GENERAL.isAll());
     }
+
+    @Test
+    public void searchNormalizesTheTextAndLooksInEveryCategoryForGeneral() {
+        repository.search("  Acțiune   ȘI Groază ", Category.GENERAL);
+        repository.search(null, null);
+        repository.search("100%_sigur", Category.HORROR);
+        assertEquals(Arrays.asList(
+                "search:actiune si groaza|null",
+                "search:|null",
+                "search:100\\%\\_sigur|horror"), quizDao.calls);
+    }
 }

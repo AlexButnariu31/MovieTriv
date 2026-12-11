@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lista de quiz-uri a unei categorii: bara de sus (titlul categoriei și descrierea ei) și
-     lista. Mesajul pentru o categorie fără quiz-uri stă peste listă. Spațiul pentru barele de
-     sistem se aplică din QuizListActivity. -->
+<!-- Lista de quiz-uri a unei categorii: bara de sus (titlul categoriei și lupa), antetul
+     (iconița, descrierea și „8 quiz-uri · 3 jucate”) și lista. Mesajul pentru o categorie fără
+     quiz-uri stă peste listă. Spațiul pentru barele de sistem se aplică din QuizListActivity. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -13,25 +13,56 @@
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:liftOnScroll="true"
-        app:liftOnScrollTargetViewId="@id/recycler_quizzes">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            tools:title="🎭 Dramă" />
+            tools:title="Dramă" />
 
-        <TextView
-            android:id="@+id/text_description"
+        <!-- antetul: emoji-ul categoriei, descrierea și „8 quiz-uri · 3 jucate” -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="@dimen/spacing_medium"
-            android:paddingBottom="@dimen/spacing_small"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Povești puternice și roluri memorabile." />
+            android:paddingBottom="@dimen/spacing_small">
+
+            <TextView
+                android:id="@+id/text_emoji"
+                style="@style/Widget.MovieTrivia.CategoryEmoji"
+                android:layout_width="@dimen/category_icon_circle"
+                android:layout_height="@dimen/category_icon_circle"
+                tools:backgroundTint="@color/category_drama"
+                tools:text="🎭" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_medium"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/text_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Povești puternice și roluri memorabile." />
+
+                <TextView
+                    android:id="@+id/text_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorSecondary"
+                    tools:text="21 de quiz-uri · 3 jucate" />
+            </LinearLayout>
+        </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout

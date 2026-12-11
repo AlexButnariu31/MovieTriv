@@ -16,10 +16,12 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * Scorurile utilizatorului: istoricul local din Room și scorurile din Firestore.
@@ -61,10 +63,12 @@ public class ScoreRepository {
         void onSavedLocally(boolean newRecord);
 
         /**
-         * Clasamentul online nu a putut fi actualizat acum (de obicei, fără internet). Recordul
-         * rămâne în {@link PendingRecords} și va fi trimis mai târziu.
+         * Clasamentul online nu a putut fi actualizat acum. Recordul rămâne în
+         * {@link PendingRecords} și va fi trimis mai târziu. {@code offline} este adevărat când
+         * lipsește internetul și fals când serverul a refuzat scrierea (de exemplu, regulile
+         * Firestore nu o permit).
          */
-        void onLeaderboardUpdateFailed();
+        void onLeaderboardUpdateFailed(boolean offline);
     }
 
     private final GameHistoryDao historyDao;
@@ -114,6 +118,12 @@ public class ScoreRepository {
     @NonNull
     public LiveData<Integer> observePlayedQuizCount(@NonNull String uid) {
         return historyDao.observePlayedQuizCount(uid);
+    }
+
+    /** Media pe întrebare a tuturor partidelor locale ({@code null} fără partide). */
+    @NonNull
+    public LiveData<Double> observeAveragePerQuestion(@NonNull String uid) {
+        return historyDao.observeAveragePerQuestion(uid);
     }
 
     /** Ultimele {@link #RECENT_GAMES} partide ale utilizatorului, cu titlul quiz-ului, pentru profil. */
@@ -185,11 +195,13 @@ public class ScoreRepository {
 
     /**
      * Trimite în clasament cea mai bună partidă locală din quiz. Rulează pe firul bazei de date;
-     * {@code onFailure} (dacă există) este apelat pe firul principal.
+     * {@code onFailure} (dacă există) este apelat pe firul principal și primește {@code true}
+     * dacă recordul nu a plecat din lipsă de internet.
      */
     @WorkerThread
     private void submitLocalBest(@NonNull String uid, @NonNull String quizId,
-                                 @NonNull String displayName, @Nullable Runnable onFailure) {
+                                 @NonNull String displayName,
+                                 @Nullable Consumer<Boolean> onFailure) {
         GameHistory best = historyDao.getBestGame(uid, quizId);
         if (best == null) {
             pendingRecords.remove(uid, quizId);
@@ -199,7 +211,7 @@ public class ScoreRepository {
             // fără internet tranzacția ar eșua abia după zeci de secunde: renunțăm imediat
             pendingRecords.add(uid, quizId);
             if (onFailure != null) {
-                mainExecutor.execute(onFailure);
+                mainExecutor.execute(() -> onFailure.accept(true));
             }
             return;
         }
@@ -213,7 +225,7 @@ public class ScoreRepository {
      * partide terminate aproape simultan să nu se suprascrie greșit și să nu adune de două ori.
      */
     private void submitBestScore(@NonNull GameHistory best, @NonNull LeaderboardEntry candidate,
-                                 @Nullable Runnable onFailure) {
+                                 @Nullable Consumer<Boolean> onFailure) {
         String uid = candidate.getUid();
         String quizId = candidate.getQuizId();
         DocumentReference ref = db.collection(LeaderboardEntry.COLLECTION)
@@ -249,8 +261,21 @@ public class ScoreRepository {
                     Log.w(TAG, "Recordul din clasament nu a putut fi verificat", e);
                     pendingRecords.add(uid, quizId);
                     if (onFailure != null) {
-                        onFailure.run();
+                        onFailure.accept(isConnectionError(e));
                     }
                 });
+    }
+
+    /**
+     * Eroarea vine de la conexiune (serverul nu a răspuns), nu dintr-un refuz al serverului, cum
+     * este {@code PERMISSION_DENIED}.
+     */
+    static boolean isConnectionError(@Nullable Exception e) {
+        if (!(e instanceof FirebaseFirestoreException)) {
+            return false;
+        }
+        FirebaseFirestoreException.Code code = ((FirebaseFirestoreException) e).getCode();
+        return code == FirebaseFirestoreException.Code.UNAVAILABLE
+                || code == FirebaseFirestoreException.Code.DEADLINE_EXCEEDED;
     }
 }
