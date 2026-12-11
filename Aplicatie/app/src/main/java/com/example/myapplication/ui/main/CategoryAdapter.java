@@ -1,11 +1,10 @@
 package com.example.myapplication.ui.main;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.view.LayoutInflater;
-import android.view.MenuInflater;
 import android.view.ViewGroup;
 
-import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
@@ -14,29 +13,29 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ItemCategoryBinding;
+import com.example.myapplication.databinding.ItemCategoryHeaderBinding;
+import com.example.myapplication.model.Category;
 
 /**
- * Cardurile din grila de categorii (taskul 20).
- *
- * <p>Click pe card → {@link Listener#onCategoryClick}. Long click → meniul contextual
- * res/menu/menu_category.xml (Detalii / Joacă / Resetează istoricul local), iar opțiunea aleasă
- * ajunge la {@link Listener#onCategoryMenuItem}.</p>
+ * Grila ecranului principal (taskul 20): titlurile de grup („Genuri”, „Colecții”), întinse pe
+ * toată lățimea, și cardurile categoriilor. Click pe un card → {@link Listener#onCategoryClick},
+ * care deschide lista de quiz-uri a categoriei.
  */
-public class CategoryAdapter extends ListAdapter<CategoryItem, CategoryAdapter.ViewHolder> {
+public class CategoryAdapter extends ListAdapter<CategoryItem, RecyclerView.ViewHolder> {
 
     public interface Listener {
-        void onCategoryClick(@NonNull CategoryItem item);
-
-        /** {@code menuItemId} este unul dintre ID-urile din menu_category.xml. */
-        void onCategoryMenuItem(@NonNull CategoryItem item, @IdRes int menuItemId);
+        void onCategoryClick(@NonNull Category category);
     }
+
+    private static final int TYPE_HEADER = 0;
+    private static final int TYPE_CATEGORY = 1;
 
     private static final DiffUtil.ItemCallback<CategoryItem> DIFF =
             new DiffUtil.ItemCallback<CategoryItem>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull CategoryItem oldItem,
                                                @NonNull CategoryItem newItem) {
-                    return oldItem.getCategory().equals(newItem.getCategory());
+                    return oldItem.isSameAs(newItem);
                 }
 
                 @Override
@@ -53,63 +52,87 @@ public class CategoryAdapter extends ListAdapter<CategoryItem, CategoryAdapter.V
         this.listener = listener;
     }
 
+    /** Titlurile de grup ocupă un rând întreg al grilei. */
+    public boolean isHeader(int position) {
+        return position >= 0 && position < getItemCount() && getItem(position).isHeader();
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return isHeader(position) ? TYPE_HEADER : TYPE_CATEGORY;
+    }
+
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemCategoryBinding binding = ItemCategoryBinding.inflate(
-                LayoutInflater.from(parent.getContext()), parent, false);
-        return new ViewHolder(binding, listener);
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (viewType == TYPE_HEADER) {
+            return new HeaderHolder(ItemCategoryHeaderBinding.inflate(inflater, parent, false));
+        }
+        return new CategoryHolder(ItemCategoryBinding.inflate(inflater, parent, false), listener);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(getItem(position));
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        CategoryItem item = getItem(position);
+        if (holder instanceof HeaderHolder) {
+            ((HeaderHolder) holder).bind(item);
+        } else {
+            ((CategoryHolder) holder).bind(item);
+        }
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    static class HeaderHolder extends RecyclerView.ViewHolder {
+
+        private final ItemCategoryHeaderBinding binding;
+
+        HeaderHolder(@NonNull ItemCategoryHeaderBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+
+        void bind(@NonNull CategoryItem item) {
+            binding.textHeader.setText(item.getGroup() == Category.Group.GENRE
+                    ? R.string.category_group_genres
+                    : R.string.category_group_collections);
+        }
+    }
+
+    static class CategoryHolder extends RecyclerView.ViewHolder {
 
         private final ItemCategoryBinding binding;
         @Nullable
-        private CategoryItem item;
+        private Category category;
 
-        ViewHolder(@NonNull ItemCategoryBinding binding, @NonNull Listener listener) {
+        CategoryHolder(@NonNull ItemCategoryBinding binding, @NonNull Listener listener) {
             super(binding.getRoot());
             this.binding = binding;
             binding.getRoot().setOnClickListener(v -> {
-                if (item != null) {
-                    listener.onCategoryClick(item);
-                }
-            });
-            // un view cu OnCreateContextMenuListener deschide meniul contextual la long click
-            binding.getRoot().setOnCreateContextMenuListener((menu, view, menuInfo) -> {
-                if (item == null) {
-                    return;
-                }
-                new MenuInflater(view.getContext()).inflate(R.menu.menu_category, menu);
-                menu.setHeaderTitle(item.getCategory().getTitleRes());
-                CategoryItem clicked = item;
-                for (int i = 0; i < menu.size(); i++) {
-                    menu.getItem(i).setOnMenuItemClickListener(menuItem -> {
-                        listener.onCategoryMenuItem(clicked, menuItem.getItemId());
-                        return true;
-                    });
+                if (category != null) {
+                    listener.onCategoryClick(category);
                 }
             });
         }
 
         void bind(@NonNull CategoryItem item) {
-            this.item = item;
+            category = item.getCategory();
+            if (category == null) {
+                return;
+            }
             Context context = binding.getRoot().getContext();
-            binding.textIcon.setText(item.getCategory().getIcon());
-            binding.textTitle.setText(item.getCategory().getTitleRes());
-            binding.textQuestionCount.setText(item.isCountKnown()
-                    ? context.getResources().getQuantityString(R.plurals.question_count,
-                    item.getQuestionCount(), item.getQuestionCount())
-                    : context.getString(R.string.loading));
-            Double best = item.getBestAverage();
-            binding.textBest.setText(best == null
-                    ? context.getString(R.string.category_not_played)
-                    : context.getString(R.string.category_best_average, best));
+            Resources res = context.getResources();
+            binding.textIcon.setText(category.getIcon());
+            binding.textTitle.setText(category.getTitleRes());
+            binding.textDescription.setText(category.getDescriptionRes());
+            if (!item.isCountKnown()) {
+                binding.textQuizCount.setText(R.string.loading);
+            } else {
+                String quizzes = res.getQuantityString(R.plurals.quiz_count, item.getQuizCount(),
+                        item.getQuizCount());
+                binding.textQuizCount.setText(context.getString(R.string.category_quiz_progress,
+                        quizzes, res.getQuantityString(R.plurals.quiz_played_count,
+                                item.getPlayedCount(), item.getPlayedCount())));
+            }
         }
     }
 }

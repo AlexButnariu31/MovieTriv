@@ -6,21 +6,21 @@ import androidx.annotation.NonNull;
 public final class QuizResult {
 
     @NonNull
-    private final String categoryId;
+    private final String quizId;
     private final int questionCount;
     private final int correctCount;
     private final int score;
 
-    public QuizResult(@NonNull String categoryId, int questionCount, int correctCount, int score) {
-        this.categoryId = categoryId;
+    public QuizResult(@NonNull String quizId, int questionCount, int correctCount, int score) {
+        this.quizId = quizId;
         this.questionCount = questionCount;
         this.correctCount = correctCount;
         this.score = score;
     }
 
     @NonNull
-    public String getCategoryId() {
-        return categoryId;
+    public String getQuizId() {
+        return quizId;
     }
 
     public int getQuestionCount() {

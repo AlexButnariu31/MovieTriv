@@ -7,13 +7,13 @@ import com.example.myapplication.model.Question;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
 /**
- * Pregătește întrebările unei partide: amestecă variantele fiecărei întrebări (ca răspunsul
- * corect să nu fie mereu pe aceeași poziție) și le ordonează de la ușor la greu.
+ * Pregătește întrebările unei partide. Ordinea întrebărilor este cea fixă a quiz-ului și nu se
+ * schimbă; se amestecă doar variantele fiecărei întrebări, ca un record să vină din cunoașterea
+ * răspunsurilor, nu din memorarea literelor.
  *
  * <p>Primește un {@link Random}, ca testele să poată folosi o sămânță fixă.</p>
  */
@@ -22,24 +22,20 @@ public final class QuestionShuffler {
     private QuestionShuffler() {
     }
 
-    /**
-     * Întrebările partidei, cu variantele amestecate, ordonate după dificultate. În cadrul
-     * aceleiași dificultăți ordinea rămâne aleatorie (sortarea este stabilă).
-     */
+    /** Întrebările partidei, în aceeași ordine, fiecare cu variantele amestecate. */
     @NonNull
     public static List<Question> prepare(@NonNull List<Question> questions, @NonNull Random random) {
         List<Question> result = new ArrayList<>(questions.size());
         for (Question question : questions) {
             result.add(shuffleOptions(question, random));
         }
-        Collections.shuffle(result, random);
-        result.sort(Comparator.comparingInt(Question::getDifficulty));
         return result;
     }
 
     /**
      * O copie a întrebării cu variantele în altă ordine; indexul răspunsului corect se
-     * recalculează, iar ID-ul rămâne același. Întrebarea primită nu se modifică.
+     * recalculează, iar ID-ul, quiz-ul și poziția rămân aceleași. Întrebarea primită nu se
+     * modifică.
      */
     @NonNull
     public static Question shuffleOptions(@NonNull Question question, @NonNull Random random) {
@@ -55,9 +51,8 @@ public final class QuestionShuffler {
                 correctIndex = position;
             }
         }
-        Question copy = Question.of(question.getText(), options, correctIndex, question.getGenre(),
-                question.getYear(), question.getActor(), question.getDifficulty(),
-                question.getSource());
+        Question copy = Question.of(question.getQuizId(), question.getPosition(), question.getText(),
+                options, correctIndex, question.getDifficulty(), question.getSource());
         copy.setId(question.getId());
         return copy;
     }

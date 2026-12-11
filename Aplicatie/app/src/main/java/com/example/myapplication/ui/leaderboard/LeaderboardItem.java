@@ -13,7 +13,7 @@ import java.util.Objects;
  * Un rând din clasament, gata de afișat: locul, numele și valorile clasamentului ales.
  *
  * <p>În clasamentul global contează {@link #getTotalScore()} și {@link #getGamesPlayed()}; în
- * cel pe categorie, {@link #getAverage()}, {@link #getScore()} și {@link #getQuestionCount()}.</p>
+ * cel al unui quiz, {@link #getAverage()}, {@link #getScore()} și {@link #getQuestionCount()}.</p>
  */
 public final class LeaderboardItem {
 
@@ -21,7 +21,7 @@ public final class LeaderboardItem {
     private final String uid;
     private final String displayName;
     private final boolean currentUser;
-    private final boolean category;
+    private final boolean quiz;
     private final long totalScore;
     private final int gamesPlayed;
     private final double average;
@@ -29,7 +29,7 @@ public final class LeaderboardItem {
     private final int questionCount;
 
     private LeaderboardItem(int position, @Nullable String uid, @Nullable String displayName,
-                            boolean currentUser, boolean category, long totalScore,
+                            boolean currentUser, boolean quiz, long totalScore,
                             int gamesPlayed, double average, int score, int questionCount) {
         this.position = position;
         this.uid = uid == null ? "" : uid;
@@ -37,7 +37,7 @@ public final class LeaderboardItem {
                 ? Validators.FALLBACK_NAME
                 : displayName;
         this.currentUser = currentUser;
-        this.category = category;
+        this.quiz = quiz;
         this.totalScore = totalScore;
         this.gamesPlayed = gamesPlayed;
         this.average = average;
@@ -54,9 +54,9 @@ public final class LeaderboardItem {
                 profile.getGamesPlayed(), 0, 0, 0);
     }
 
-    /** Rând din clasamentul unei categorii ({@code bestScores}). */
+    /** Rând din clasamentul unui quiz ({@code bestScores}). */
     @NonNull
-    public static LeaderboardItem category(int position, @NonNull LeaderboardEntry entry,
+    public static LeaderboardItem quiz(int position, @NonNull LeaderboardEntry entry,
                                            @NonNull String currentUid) {
         return new LeaderboardItem(position, entry.getUid(), entry.getDisplayName(),
                 currentUid.equals(entry.getUid()), true, 0, 0, entry.getAverage(),
@@ -82,9 +82,9 @@ public final class LeaderboardItem {
         return currentUser;
     }
 
-    /** {@code true} pentru clasamentul pe categorie, {@code false} pentru cel global. */
-    public boolean isCategory() {
-        return category;
+    /** {@code true} pentru clasamentul unui quiz, {@code false} pentru cel global. */
+    public boolean isQuiz() {
+        return quiz;
     }
 
     public long getTotalScore() {
@@ -117,7 +117,7 @@ public final class LeaderboardItem {
         }
         LeaderboardItem that = (LeaderboardItem) o;
         return position == that.position && currentUser == that.currentUser
-                && category == that.category && totalScore == that.totalScore
+                && quiz == that.quiz && totalScore == that.totalScore
                 && gamesPlayed == that.gamesPlayed && Double.compare(average, that.average) == 0
                 && score == that.score && questionCount == that.questionCount
                 && uid.equals(that.uid) && displayName.equals(that.displayName);
@@ -125,7 +125,7 @@ public final class LeaderboardItem {
 
     @Override
     public int hashCode() {
-        return Objects.hash(position, uid, displayName, currentUser, category, totalScore,
+        return Objects.hash(position, uid, displayName, currentUser, quiz, totalScore,
                 gamesPlayed, average, score, questionCount);
     }
 }

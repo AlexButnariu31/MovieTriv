@@ -11,33 +11,36 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ItemHistoryBinding;
-import com.example.myapplication.model.Category;
+import com.example.myapplication.data.local.GameHistoryDao;
 import com.example.myapplication.model.GameHistory;
 
 import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
- * Ultimele partide din profil (taskul 40): categoria, data, răspunsurile corecte, punctajul
+ * Ultimele partide din profil (taskul 40): quiz-ul, data, răspunsurile corecte, punctajul
  * mediu și scorul. Rândurile vin din Room, deja filtrate după contul curent.
  */
-public class HistoryAdapter extends ListAdapter<GameHistory, HistoryAdapter.ViewHolder> {
+public class HistoryAdapter extends ListAdapter<GameHistoryDao.GameWithQuiz, HistoryAdapter.ViewHolder> {
 
-    private static final DiffUtil.ItemCallback<GameHistory> DIFF =
-            new DiffUtil.ItemCallback<GameHistory>() {
+    private static final DiffUtil.ItemCallback<GameHistoryDao.GameWithQuiz> DIFF =
+            new DiffUtil.ItemCallback<GameHistoryDao.GameWithQuiz>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull GameHistory oldItem,
-                                               @NonNull GameHistory newItem) {
-                    return oldItem.getId() == newItem.getId();
+                public boolean areItemsTheSame(@NonNull GameHistoryDao.GameWithQuiz oldItem,
+                                               @NonNull GameHistoryDao.GameWithQuiz newItem) {
+                    return oldItem.game.getId() == newItem.game.getId();
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull GameHistory oldItem,
-                                                  @NonNull GameHistory newItem) {
-                    // o partidă salvată nu se mai modifică
-                    return oldItem.getId() == newItem.getId();
+                public boolean areContentsTheSame(@NonNull GameHistoryDao.GameWithQuiz oldItem,
+                                                  @NonNull GameHistoryDao.GameWithQuiz newItem) {
+                    // o partidă salvată nu se mai modifică; titlul quiz-ului poate lipsi
+                    return oldItem.game.getId() == newItem.game.getId()
+                            && Objects.equals(oldItem.quizTitle, newItem.quizTitle)
+                            && Objects.equals(oldItem.categoryIds, newItem.categoryIds);
                 }
             };
 
@@ -66,14 +69,13 @@ public class HistoryAdapter extends ListAdapter<GameHistory, HistoryAdapter.View
             this.binding = binding;
         }
 
-        void bind(@NonNull GameHistory game) {
+        void bind(@NonNull GameHistoryDao.GameWithQuiz row) {
+            GameHistory game = row.game;
             Context context = binding.getRoot().getContext();
             Locale locale = context.getResources().getConfiguration().getLocales().get(0);
-            Category category = Category.findById(game.getCategoryId());
-            binding.textIcon.setText(category == null ? "🎬" : category.getIcon());
-            binding.textCategory.setText(category == null
-                    ? game.getCategoryId()
-                    : context.getString(category.getTitleRes()));
+            binding.textIcon.setText(row.getIcon());
+            // quiz-ul a dispărut din fișier: rămâne măcar ID-ul lui
+            binding.textQuiz.setText(row.quizTitle == null ? game.getQuizId() : row.quizTitle);
             binding.textDate.setText(DateFormat.getDateTimeInstance(DateFormat.MEDIUM,
                     DateFormat.SHORT, locale).format(new Date(game.getPlayedAt())));
             binding.textDetail.setText(context.getString(R.string.history_detail,

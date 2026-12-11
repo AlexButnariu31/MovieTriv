@@ -12,8 +12,8 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
+import com.example.myapplication.data.local.GameHistoryDao;
 import com.example.myapplication.data.repository.AuthRepository;
-import com.example.myapplication.model.GameHistory;
 import com.example.myapplication.model.UserProfile;
 import com.example.myapplication.util.Event;
 import com.example.myapplication.util.Validators;
@@ -39,7 +39,7 @@ public class ProfileViewModel extends AndroidViewModel {
     private final String authName;
     private final MutableLiveData<UserProfile> profile = new MutableLiveData<>();
     private final MutableLiveData<Boolean> profileError = new MutableLiveData<>(false);
-    private final LiveData<List<GameHistory>> recentGames;
+    private final LiveData<List<GameHistoryDao.GameWithQuiz>> recentGames;
     private final MutableLiveData<Boolean> renaming = new MutableLiveData<>(false);
     private final MutableLiveData<Event<Integer>> message = new MutableLiveData<>();
     @Nullable
@@ -87,7 +87,7 @@ public class ProfileViewModel extends AndroidViewModel {
     }
 
     @NonNull
-    public LiveData<List<GameHistory>> getRecentGames() {
+    public LiveData<List<GameHistoryDao.GameWithQuiz>> getRecentGames() {
         return recentGames;
     }
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Meniul contextual al unui card de categorie (long click). -->
+<!-- Meniul contextual al unui quiz din listă (long click). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/action_details"
@@ -7,6 +7,9 @@
     <item
         android:id="@+id/action_play"
         android:title="@string/action_play" />
+    <item
+        android:id="@+id/action_quiz_leaderboard"
+        android:title="@string/action_quiz_leaderboard" />
     <item
         android:id="@+id/action_reset_history"
         android:title="@string/action_reset_history" />

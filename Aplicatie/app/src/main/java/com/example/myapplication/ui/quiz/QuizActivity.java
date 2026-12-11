@@ -22,9 +22,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
 import com.example.myapplication.data.local.GamePreferences;
-import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.databinding.ActivityQuizBinding;
-import com.example.myapplication.model.Category;
 import com.example.myapplication.model.Question;
 import com.example.myapplication.ui.result.ResultActivity;
 import com.example.myapplication.util.SoundEffects;
@@ -38,15 +36,14 @@ import java.util.List;
  * Ecranul de joc (etapa 6). Toată logica stă în {@link QuizViewModel}; aici doar se afișează
  * starea și se trimit răspunsurile.
  *
- * <p>Primește prin Intent ID-ul categoriei și numărul de întrebări (vezi {@link #start}).
+ * <p>Primește prin Intent ID-ul quiz-ului (vezi {@link #start}).
  * Back cere confirmare („Părăsiți jocul?”) printr-un {@link OnBackPressedCallback}. La final se
  * deschide ResultActivity, iar acest ecran se închide, ca Back să nu revină în jocul terminat.</p>
  */
 public class QuizActivity extends AppCompatActivity {
 
     private static final String TAG = "QuizActivity";
-    private static final String EXTRA_CATEGORY_ID = "com.example.myapplication.extra.CATEGORY_ID";
-    private static final String EXTRA_QUESTION_COUNT = "com.example.myapplication.extra.QUESTION_COUNT";
+    private static final String EXTRA_QUIZ_ID = "com.example.myapplication.extra.QUIZ_ID";
 
     /** Variantele care nu sunt nici alese, nici corecte se estompează după răspuns. */
     private static final float DIMMED_ALPHA = 0.6f;
@@ -67,20 +64,18 @@ public class QuizActivity extends AppCompatActivity {
     private AlertDialog exitDialog;
     private boolean leaving;
 
-    /** Pornește un joc cu {@code questionCount} întrebări (10–30) din categoria dată. */
-    public static void start(@NonNull Context context, @NonNull String categoryId, int questionCount) {
+    /** Pornește quiz-ul dat (cele 10 întrebări ale lui). */
+    public static void start(@NonNull Context context, @NonNull String quizId) {
         context.startActivity(new Intent(context, QuizActivity.class)
-                .putExtra(EXTRA_CATEGORY_ID, categoryId)
-                .putExtra(EXTRA_QUESTION_COUNT, questionCount));
+                .putExtra(EXTRA_QUIZ_ID, quizId));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Category category = Category.findById(getIntent().getStringExtra(EXTRA_CATEGORY_ID));
-        int questionCount = getIntent().getIntExtra(EXTRA_QUESTION_COUNT, 0);
-        if (category == null || !QuestionRepository.isValidQuestionCount(questionCount)) {
-            Log.w(TAG, "Extras invalide: categorie=" + category + ", întrebări=" + questionCount);
+        String quizId = getIntent().getStringExtra(EXTRA_QUIZ_ID);
+        if (quizId == null) {
+            Log.w(TAG, "Lipsește ID-ul quiz-ului");
             finish();
             return;
         }
@@ -95,8 +90,6 @@ public class QuizActivity extends AppCompatActivity {
             soundEffects = new SoundEffects(this);
         }
 
-        binding.textCategory.setText(getString(R.string.details_title, category.getIcon(),
-                getString(category.getTitleRes())));
         answerButtons = new MaterialButton[]{binding.buttonAnswer1, binding.buttonAnswer2,
                 binding.buttonAnswer3, binding.buttonAnswer4};
         defaultBackground = answerButtons[0].getBackgroundTintList();
@@ -106,7 +99,10 @@ public class QuizActivity extends AppCompatActivity {
         binding.progressTimer.setMax(TIMER_PROGRESS_MAX);
 
         viewModel = new ViewModelProvider(this).get(QuizViewModel.class);
-        viewModel.start(category, questionCount, preferences.getSecondsPerQuestion());
+        viewModel.start(quizId, preferences.getSecondsPerQuestion());
+        viewModel.observeQuiz(quizId).observe(this, quiz -> binding.textCategory.setText(
+                quiz == null ? "" : getString(R.string.details_title, quiz.getIcon(),
+                        quiz.quiz.getTitle())));
 
         for (int i = 0; i < answerButtons.length; i++) {
             int option = i;

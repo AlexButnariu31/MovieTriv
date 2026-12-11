@@ -6,7 +6,7 @@ Surse (folderul surse/):
   opentdb_ro.json  - intrebari Open Trivia Database traduse si adaptate (supliment, CC BY-SA 4.0)
 
 Utilizare:  python -I merge_questions.py <folder_surse> <fisier_iesire.json>
-Rezultat:   {"version": 1, "questions": [{"text", "options"[4], "correctIndex", "genre", "year",
+Rezultat:   {"version": VERSION, "questions": [{"text", "options"[4], "correctIndex", "genre", "year",
                                          "actor", "difficulty", "source"}, ...]}
 
 Ordinea variantelor se amesteca determinist (dupa textul intrebarii), deci rularea repetata
@@ -18,12 +18,15 @@ import hashlib
 import json
 import os
 import random
+import re
 import sys
 
 GENRES = ['Acțiune', 'Comedie', 'Horror', 'SF', 'Dramă']
 DECADES = ["'80", "'90", '2000', '2010+']
 MIN_PER_CATEGORY = 30      # un quiz are cel mult 30 de intrebari
-FIELDS = ('text', 'correct', 'wrong', 'genre', 'year', 'actor', 'difficulty')
+VERSION = 4                # se mareste la fiecare schimbare a bancii: aplicatia reincarca intrebarile doar cand creste
+FIELDS = ('id', 'text', 'correct', 'wrong', 'genre', 'year', 'actor', 'difficulty')
+ID_PATTERN = re.compile(r'^[a-z]+-\d{3}$')   # de exemplu act-001; ID-ul nu se mai schimbă după ce apare într-un quiz
 
 
 def decade(year):
@@ -53,7 +56,7 @@ def load(folder):
 
 
 def validate(items):
-    errors, seen = [], {}
+    errors, seen, ids = [], {}, set()
     for q, source, file in items:
         where = '%s: %s' % (file, q.get('text', '?')[:60])
         missing = [f for f in FIELDS if f not in q]
@@ -75,6 +78,11 @@ def validate(items):
             errors.append('%s -> dificultate invalida: %s' % (where, q['difficulty']))
         if q['actor'] is not None and not (isinstance(q['actor'], str) and q['actor'].strip()):
             errors.append('%s -> actor invalid' % where)
+        if not isinstance(q['id'], str) or not ID_PATTERN.match(q['id']):
+            errors.append('%s -> ID invalid: %s' % (where, q['id']))
+        elif q['id'] in ids:
+            errors.append('%s -> ID duplicat: %s' % (where, q['id']))
+        ids.add(q['id'])
         key = norm(q['text'])
         if key in seen:
             errors.append('%s -> intrebare duplicata (vezi %s)' % (where, seen[key]))
@@ -139,7 +147,7 @@ def main():
     # o intrebare pe linie: fisierul ramane usor de citit si de comparat intre versiuni
     body = ',\n'.join('  ' + json.dumps(q, ensure_ascii=False) for q in questions)
     with open(out_path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('{\n "version": 1,\n "questions": [\n' + body + '\n ]\n}\n')
+        f.write('{\n "version": %d,\n "questions": [\n' % VERSION + body + '\n ]\n}\n')
     print('Scris %s' % out_path)
 
 

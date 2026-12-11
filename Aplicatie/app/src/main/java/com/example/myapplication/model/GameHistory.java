@@ -10,9 +10,10 @@ import androidx.room.PrimaryKey;
  * profil.
  *
  * <p>Câmpul {@code uid} separă istoricul conturilor care folosesc același telefon; indexul pe
- * (uid, categoryId) grăbește istoricul și recordurile unui utilizator.</p>
+ * (uid, quizId) grăbește istoricul și recordurile unui utilizator. {@code quizId} este ID-ul
+ * quiz-ului jucat ({@link Quiz#getId()}).</p>
  */
-@Entity(tableName = GameHistory.TABLE, indices = {@Index({"uid", "categoryId"})})
+@Entity(tableName = GameHistory.TABLE, indices = {@Index({"uid", "quizId"})})
 public class GameHistory {
 
     public static final String TABLE = "game_history";
@@ -20,7 +21,7 @@ public class GameHistory {
     @PrimaryKey(autoGenerate = true)
     private long id;
     private String uid;
-    private String categoryId;
+    private String quizId;
     private int questionCount;
     private int correctCount;
     private int score;
@@ -31,11 +32,11 @@ public class GameHistory {
     }
 
     @NonNull
-    public static GameHistory of(@NonNull String uid, @NonNull String categoryId, int questionCount,
+    public static GameHistory of(@NonNull String uid, @NonNull String quizId, int questionCount,
                                  int correctCount, int score, long playedAt) {
         GameHistory game = new GameHistory();
         game.uid = uid;
-        game.categoryId = categoryId;
+        game.quizId = quizId;
         game.questionCount = questionCount;
         game.correctCount = correctCount;
         game.score = score;
@@ -44,8 +45,8 @@ public class GameHistory {
     }
 
     /**
-     * Punctajul mediu pe întrebare (scor ÷ număr de întrebări). După el se compară recordurile
-     * din categorii, ca un quiz de 10 întrebări să poată fi comparat corect cu unul de 30.
+     * Punctajul mediu pe întrebare (scor ÷ număr de întrebări). După el se compară recordurile;
+     * toate quiz-urile au acum 10 întrebări, deci ordinea este aceeași ca după scor.
      */
     public double getAverage() {
         return questionCount == 0 ? 0 : (double) score / questionCount;
@@ -67,12 +68,12 @@ public class GameHistory {
         this.uid = uid;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public String getQuizId() {
+        return quizId;
     }
 
-    public void setCategoryId(String categoryId) {
-        this.categoryId = categoryId;
+    public void setQuizId(String quizId) {
+        this.quizId = quizId;
     }
 
     public int getQuestionCount() {

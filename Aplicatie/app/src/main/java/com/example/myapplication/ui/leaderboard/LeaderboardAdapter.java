@@ -31,7 +31,7 @@ public class LeaderboardAdapter extends ListAdapter<LeaderboardItem, Leaderboard
                 public boolean areItemsTheSame(@NonNull LeaderboardItem oldItem,
                                                @NonNull LeaderboardItem newItem) {
                     return oldItem.getUid().equals(newItem.getUid())
-                            && oldItem.isCategory() == newItem.isCategory();
+                            && oldItem.isQuiz() == newItem.isQuiz();
                 }
 
                 @Override
@@ -83,10 +83,10 @@ public class LeaderboardAdapter extends ListAdapter<LeaderboardItem, Leaderboard
             String value;
             String valueLabel;
             String detail;
-            if (item.isCategory()) {
+            if (item.isQuiz()) {
                 value = String.format(locale, "%.1f", item.getAverage());
                 valueLabel = context.getString(R.string.leaderboard_value_average);
-                detail = res.getQuantityString(R.plurals.leaderboard_category_detail,
+                detail = res.getQuantityString(R.plurals.leaderboard_quiz_detail,
                         item.getQuestionCount(),
                         NumberFormat.getIntegerInstance(locale).format(item.getScore()),
                         item.getQuestionCount());

@@ -20,4 +20,7 @@
     <dimen name="list_item_spacing">4dp</dimen>
     <dimen name="leaderboard_position_width">48dp</dimen>
     <dimen name="history_icon_size">28sp</dimen>
+
+    <!-- lista de quiz-uri -->
+    <dimen name="badge_corner_radius">8dp</dimen>
 </resources>

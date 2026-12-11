@@ -183,15 +183,28 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
             android:text="@string/action_view_leaderboard"
-            app:layout_constraintBottom_toTopOf="@id/button_main_menu"
+            app:layout_constraintBottom_toTopOf="@id/button_other_quizzes"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/button_play_again"
             app:layout_constraintWidth_max="@dimen/form_max_width" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/button_main_menu"
+            android:id="@+id/button_other_quizzes"
             style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:text="@string/action_other_quizzes"
+            app:layout_constraintBottom_toTopOf="@id/button_main_menu"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/button_leaderboard"
+            app:layout_constraintWidth_max="@dimen/form_max_width" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_main_menu"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
@@ -199,7 +212,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/button_leaderboard"
+            app:layout_constraintTop_toBottomOf="@id/button_other_quizzes"
             app:layout_constraintWidth_max="@dimen/form_max_width" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

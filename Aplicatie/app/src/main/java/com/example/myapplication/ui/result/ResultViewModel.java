@@ -12,6 +12,7 @@ import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
 import com.example.myapplication.data.repository.ScoreRepository;
 import com.example.myapplication.model.GameHistory;
+import com.example.myapplication.model.QuizWithCategories;
 import com.example.myapplication.ui.quiz.QuizResult;
 import com.example.myapplication.util.Event;
 import com.example.myapplication.util.Validators;
@@ -42,7 +43,13 @@ public class ResultViewModel extends AndroidViewModel {
         scoreRepository = app.getScoreRepository();
     }
 
-    /** {@code true} dacă partida este un record personal în categorie; gol până la salvare. */
+    /** Quiz-ul jucat, pentru titlul de pe ecran ({@code null} dacă nu există). */
+    @NonNull
+    public LiveData<QuizWithCategories> observeQuiz(@NonNull String quizId) {
+        return app.getQuizRepository().observeQuiz(quizId);
+    }
+
+    /** {@code true} dacă partida este un record personal în quiz; gol până la salvare. */
     @NonNull
     public LiveData<Boolean> getNewRecord() {
         return state.getLiveData(KEY_NEW_RECORD);
@@ -64,7 +71,7 @@ public class ResultViewModel extends AndroidViewModel {
             return;
         }
         state.set(KEY_SAVED, true);
-        GameHistory game = GameHistory.of(user.getUid(), result.getCategoryId(),
+        GameHistory game = GameHistory.of(user.getUid(), result.getQuizId(),
                 result.getQuestionCount(), result.getCorrectCount(), result.getScore(),
                 System.currentTimeMillis());
         String displayName = Validators.defaultDisplayName(user.getDisplayName(), user.getEmail());

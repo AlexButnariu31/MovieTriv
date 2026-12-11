@@ -12,9 +12,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.myapplication.MovieTriviaApp;
-import com.example.myapplication.data.repository.QuestionRepository;
-import com.example.myapplication.model.Category;
+import com.example.myapplication.data.repository.QuizRepository;
 import com.example.myapplication.model.Question;
+import com.example.myapplication.model.QuizWithCategories;
 import com.example.myapplication.util.Event;
 import com.example.myapplication.util.QuestionShuffler;
 import com.example.myapplication.util.ScoreCalculator;
@@ -23,8 +23,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Logica unei partide (taskul 27): încarcă N întrebări aleatorii, ține scorul și temporizatorul,
- * primește răspunsurile și trece la întrebarea următoare.
+ * Logica unei partide (taskul 27): încarcă cele 10 întrebări ale quiz-ului, mereu în aceeași
+ * ordine (doar variantele de răspuns se amestecă), ține scorul și temporizatorul, primește
+ * răspunsurile și trece la întrebarea următoare.
  *
  * <p>Temporizatorul (CountDownTimer) și pauza de 1,5 s de după răspuns stau aici, nu în
  * Activity: ViewModel-ul supraviețuiește rotirii ecranului, deci jocul nu se resetează.
@@ -38,7 +39,7 @@ public class QuizViewModel extends AndroidViewModel {
     public static final long REVEAL_DELAY_MS = 1500;
     private static final long TICK_MS = 100;
 
-    private final QuestionRepository questionRepository;
+    private final QuizRepository quizRepository;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable advance = this::nextQuestion;
 
@@ -48,7 +49,7 @@ public class QuizViewModel extends AndroidViewModel {
     private final MutableLiveData<Event<QuizResult>> finished = new MutableLiveData<>();
     private final MutableLiveData<Boolean> loadFailed = new MutableLiveData<>(false);
 
-    private Category category;
+    private String quizId;
     private List<Question> questions;
     private long timePerQuestionMs;
     private int index;
@@ -71,21 +72,21 @@ public class QuizViewModel extends AndroidViewModel {
 
     public QuizViewModel(@NonNull Application application) {
         super(application);
-        questionRepository = MovieTriviaApp.from(application).getQuestionRepository();
+        quizRepository = MovieTriviaApp.from(application).getQuizRepository();
     }
 
     /**
      * Pornește partida. Se apelează din fiecare {@code onCreate()}, dar doar primul apel are
      * efect, deci după rotire jocul continuă.
      */
-    public void start(@NonNull Category category, int questionCount, int secondsPerQuestion) {
+    public void start(@NonNull String quizId, int secondsPerQuestion) {
         if (started) {
             return;
         }
         started = true;
-        this.category = category;
+        this.quizId = quizId;
         timePerQuestionMs = secondsPerQuestion * 1000L;
-        questionRepository.getRandomQuestions(category, questionCount, loaded -> {
+        quizRepository.getQuizQuestions(quizId, loaded -> {
             if (cleared) {
                 return;
             }
@@ -96,6 +97,12 @@ public class QuizViewModel extends AndroidViewModel {
             questions = QuestionShuffler.prepare(loaded, new Random());
             showQuestion(0);
         });
+    }
+
+    /** Quiz-ul jucat, pentru titlul de sus ({@code null} dacă nu există). */
+    @NonNull
+    public LiveData<QuizWithCategories> observeQuiz(@NonNull String id) {
+        return quizRepository.observeQuiz(id);
     }
 
     @NonNull
@@ -217,7 +224,7 @@ public class QuizViewModel extends AndroidViewModel {
             showQuestion(index + 1);
         } else {
             over = true;
-            finished.setValue(new Event<>(new QuizResult(category.getId(), questions.size(),
+            finished.setValue(new Event<>(new QuizResult(quizId, questions.size(),
                     correctCount, score)));
         }
     }

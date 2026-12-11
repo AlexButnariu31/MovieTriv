@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- BottomSheet-ul de start: descrierea categoriei, întrebările disponibile, Slider-ul
-     „Număr de întrebări” (10–30, din 5 în 5) și butonul „Începe”. -->
+<!-- BottomSheet-ul de start al unui quiz: titlul, descrierea, categoriile, „10 întrebări ·
+     Mediu”, timpul pe întrebare, recordul personal și butonul „Începe”. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -11,6 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingTop="@dimen/spacing_large"
         android:paddingBottom="@dimen/screen_padding">
 
         <LinearLayout
@@ -35,7 +36,7 @@
                 android:layout_weight="1"
                 android:accessibilityHeading="true"
                 android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                tools:text="SF" />
+                tools:text="Roboți și inteligențe artificiale" />
         </LinearLayout>
 
         <TextView
@@ -44,16 +45,25 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
             android:textAppearance="?attr/textAppearanceBodyLarge"
-            tools:text="Nave spațiale, roboți și călătorii în timp." />
+            tools:text="Mașini care gândesc, de la HAL 9000 la Ava." />
 
         <TextView
-            android:id="@+id/text_available"
+            android:id="@+id/text_categories"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorSecondary"
+            tools:text="🚀 SF · 📅 Decenii" />
+
+        <TextView
+            android:id="@+id/text_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_medium"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Întrebări disponibile: 77" />
+            tools:text="10 întrebări · Mediu" />
 
         <TextView
             android:id="@+id/text_time"
@@ -61,32 +71,22 @@
             android:layout_height="wrap_content"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Timp pe întrebare: 15 secunde (Mediu)" />
+            tools:text="Timp pe întrebare: 15 secunde" />
 
         <TextView
-            android:id="@+id/text_question_count"
+            android:id="@+id/text_record"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_large"
+            android:layout_marginTop="@dimen/spacing_medium"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            tools:text="Număr de întrebări: 15" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/slider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/start_question_count_label"
-            android:stepSize="5"
-            android:value="10"
-            android:valueFrom="10"
-            android:valueTo="30" />
+            tools:text="Recordul tău: 147,4 puncte / întrebare" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_start"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_medium"
+            android:layout_marginTop="@dimen/spacing_large"
             android:text="@string/action_start" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

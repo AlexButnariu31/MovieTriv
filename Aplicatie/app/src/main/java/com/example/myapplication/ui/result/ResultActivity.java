@@ -14,8 +14,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityResultBinding;
-import com.example.myapplication.model.Category;
 import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
+import com.example.myapplication.ui.main.MainActivity;
 import com.example.myapplication.ui.quiz.QuizActivity;
 import com.example.myapplication.ui.quiz.QuizResult;
 import com.example.myapplication.util.ScoreCalculator;
@@ -26,23 +26,23 @@ import java.text.NumberFormat;
 
 /**
  * Rezultatul unei partide (taskurile 30 și 33): scorul, răspunsurile corecte, punctajul mediu pe
- * întrebare, mesajul „Record nou!” și butoanele „Joacă din nou”, „Vezi clasamentul” și „Meniu
- * principal”. Partida se salvează prin {@link ResultViewModel}.
+ * întrebare, mesajul „Record nou!” și butoanele „Joacă din nou”, „Vezi clasamentul”, „Alte
+ * quiz-uri” și „Meniu principal”. Partida se salvează prin {@link ResultViewModel}.
  *
- * <p>QuizActivity se închide când deschide acest ecran, deci Back (ca și „Meniu principal”)
- * duce direct la ecranul principal.</p>
+ * <p>QuizActivity se închide când deschide acest ecran, deci Back (ca și „Alte quiz-uri”) duce
+ * înapoi la lista de quiz-uri a categoriei, iar „Meniu principal” închide și lista.</p>
  */
 public class ResultActivity extends AppCompatActivity {
 
     private static final String TAG = "ResultActivity";
-    private static final String EXTRA_CATEGORY_ID = "com.example.myapplication.extra.CATEGORY_ID";
+    private static final String EXTRA_QUIZ_ID = "com.example.myapplication.extra.QUIZ_ID";
     private static final String EXTRA_QUESTION_COUNT = "com.example.myapplication.extra.QUESTION_COUNT";
     private static final String EXTRA_CORRECT_COUNT = "com.example.myapplication.extra.CORRECT_COUNT";
     private static final String EXTRA_SCORE = "com.example.myapplication.extra.SCORE";
 
     public static void start(@NonNull Context context, @NonNull QuizResult result) {
         context.startActivity(new Intent(context, ResultActivity.class)
-                .putExtra(EXTRA_CATEGORY_ID, result.getCategoryId())
+                .putExtra(EXTRA_QUIZ_ID, result.getQuizId())
                 .putExtra(EXTRA_QUESTION_COUNT, result.getQuestionCount())
                 .putExtra(EXTRA_CORRECT_COUNT, result.getCorrectCount())
                 .putExtra(EXTRA_SCORE, result.getScore()));
@@ -52,12 +52,12 @@ public class ResultActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
-        Category category = Category.findById(intent.getStringExtra(EXTRA_CATEGORY_ID));
+        String quizId = intent.getStringExtra(EXTRA_QUIZ_ID);
         int questionCount = intent.getIntExtra(EXTRA_QUESTION_COUNT, 0);
         int correctCount = intent.getIntExtra(EXTRA_CORRECT_COUNT, 0);
         int score = intent.getIntExtra(EXTRA_SCORE, 0);
-        if (category == null || questionCount <= 0) {
-            Log.w(TAG, "Extras invalide: categorie=" + category + ", întrebări=" + questionCount);
+        if (quizId == null || questionCount <= 0) {
+            Log.w(TAG, "Extras invalide: quiz=" + quizId + ", întrebări=" + questionCount);
             finish();
             return;
         }
@@ -68,8 +68,6 @@ public class ResultActivity extends AppCompatActivity {
         WindowInsetsHelper.applySystemBarsAndIme(binding.main);
 
         binding.textHeadline.setText(headlineFor(correctCount, questionCount));
-        binding.textCategory.setText(getString(R.string.result_category,
-                getString(R.string.details_title, category.getIcon(), getString(category.getTitleRes()))));
         NumberFormat numbers = NumberFormat.getIntegerInstance(
                 getResources().getConfiguration().getLocales().get(0));
         int maxScore = ScoreCalculator.maxScore(questionCount);
@@ -81,7 +79,10 @@ public class ResultActivity extends AppCompatActivity {
                 ScoreCalculator.average(score, questionCount)));
 
         ResultViewModel viewModel = new ViewModelProvider(this).get(ResultViewModel.class);
-        viewModel.saveOnce(new QuizResult(category.getId(), questionCount, correctCount, score));
+        viewModel.observeQuiz(quizId).observe(this, quiz -> binding.textCategory.setText(
+                quiz == null ? "" : getString(R.string.result_quiz,
+                        getString(R.string.details_title, quiz.getIcon(), quiz.quiz.getTitle()))));
+        viewModel.saveOnce(new QuizResult(quizId, questionCount, correctCount, score));
         viewModel.getNewRecord().observe(this, newRecord ->
                 binding.cardNewRecord.setVisibility(Boolean.TRUE.equals(newRecord) ? View.VISIBLE : View.GONE));
         viewModel.getMessage().observe(this, event -> {
@@ -92,12 +93,17 @@ public class ResultActivity extends AppCompatActivity {
         });
 
         binding.buttonPlayAgain.setOnClickListener(v -> {
-            QuizActivity.start(this, category.getId(), questionCount);
+            QuizActivity.start(this, quizId);
             finish();
         });
-        binding.buttonLeaderboard.setOnClickListener(v ->
-                LeaderboardActivity.start(this, category.getId()));
-        binding.buttonMainMenu.setOnClickListener(v -> finish());
+        binding.buttonLeaderboard.setOnClickListener(v -> LeaderboardActivity.start(this, quizId));
+        binding.buttonOtherQuizzes.setOnClickListener(v -> finish());
+        binding.buttonMainMenu.setOnClickListener(v -> {
+            // ecranul principal există deja sub listă: îl aducem în față și închidem ce e deasupra
+            startActivity(new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        });
     }
 
     /** Titlul ecranului, după procentul de răspunsuri corecte. */

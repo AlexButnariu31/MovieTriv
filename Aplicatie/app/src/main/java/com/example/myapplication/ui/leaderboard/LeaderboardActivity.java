@@ -18,19 +18,20 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityLeaderboardBinding;
-import com.example.myapplication.model.Category;
+import com.example.myapplication.model.QuizWithCategories;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Clasamentul (taskurile 36–38): un ChipGroup alege între clasamentul global (scorul total) și
- * cel al unei categorii (cel mai bun punctaj mediu pe întrebare). Lista se reîmprospătează prin
+ * Clasamentul (taskurile 36–38): clasamentul global (suma recordurilor) și, când ecranul este
+ * deschis pentru un quiz, clasamentul acelui quiz (cel mai bun punctaj mediu pe întrebare), între
+ * care alege un ChipGroup. Lista se reîmprospătează prin
  * swipe-to-refresh; fără internet apare eticheta „Date offline”, iar la eroare, butonul
  * „Reîncearcă”. Rândul utilizatorului curent este evidențiat.
  */
 public class LeaderboardActivity extends AppCompatActivity {
 
-    private static final String EXTRA_CATEGORY_ID = "com.example.myapplication.extra.CATEGORY_ID";
+    private static final String EXTRA_QUIZ_ID = "com.example.myapplication.extra.QUIZ_ID";
 
     private ActivityLeaderboardBinding binding;
     private LeaderboardViewModel viewModel;
@@ -39,12 +40,12 @@ public class LeaderboardActivity extends AppCompatActivity {
     private LeaderboardViewModel.UiState shownErrorState;
 
     /**
-     * Deschide clasamentul unei categorii (de exemplu, din ecranul de rezultat) sau, pentru
-     * {@code categoryId == null}, clasamentul global.
+     * Deschide clasamentul unui quiz (de exemplu, din ecranul de rezultat) sau, pentru
+     * {@code quizId == null}, clasamentul global.
      */
-    public static void start(@NonNull Context context, @Nullable String categoryId) {
+    public static void start(@NonNull Context context, @Nullable String quizId) {
         context.startActivity(new Intent(context, LeaderboardActivity.class)
-                .putExtra(EXTRA_CATEGORY_ID, categoryId));
+                .putExtra(EXTRA_QUIZ_ID, quizId));
     }
 
     @Override
@@ -60,14 +61,14 @@ public class LeaderboardActivity extends AppCompatActivity {
         }
 
         viewModel = new ViewModelProvider(this).get(LeaderboardViewModel.class);
-        String requested = getIntent().getStringExtra(EXTRA_CATEGORY_ID);
-        viewModel.init(Category.findById(requested) == null ? null : requested);
+        String requested = getIntent().getStringExtra(EXTRA_QUIZ_ID);
+        viewModel.init(requested);
 
         LeaderboardAdapter adapter = new LeaderboardAdapter();
         binding.recyclerLeaderboard.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerLeaderboard.setAdapter(adapter);
 
-        addChips(viewModel.getCategoryId());
+        addChips(requested);
         binding.chipGroupLeaderboard.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (!checkedIds.isEmpty()) {
                 Chip chip = group.findViewById(checkedIds.get(0));
@@ -89,21 +90,32 @@ public class LeaderboardActivity extends AppCompatActivity {
         });
     }
 
-    /** Chip-urile filtrului: „Global” și câte unul pentru fiecare categorie. */
-    private void addChips(@Nullable String selectedCategoryId) {
-        Chip selected = addChip(getString(R.string.leaderboard_global), null);
-        for (Category category : Category.ALL) {
-            Chip chip = addChip(getString(R.string.details_title, category.getIcon(),
-                    getString(category.getTitleRes())), category.getId());
-            if (category.getId().equals(selectedCategoryId)) {
-                selected = chip;
-            }
+    /**
+     * Chip-urile filtrului: „Global” și, dacă ecranul a fost deschis pentru un quiz, chip-ul
+     * acelui quiz (cu titlul citit din Room). Fără quiz, filtrul nu are ce alege și este ascuns.
+     */
+    private void addChips(@Nullable String quizId) {
+        Chip global = addChip(getString(R.string.leaderboard_global), null);
+        if (quizId == null) {
+            binding.scrollChips.setVisibility(View.GONE);
+            binding.chipGroupLeaderboard.check(global.getId());
+            return;
         }
-        binding.chipGroupLeaderboard.check(selected.getId());
-        // categoria venită din ecranul de rezultat poate fi în afara ecranului
-        Chip target = selected;
-        binding.scrollChips.post(() -> binding.scrollChips.smoothScrollTo(
-                Math.max(0, target.getLeft() - binding.chipGroupLeaderboard.getPaddingLeft()), 0));
+        Chip quizChip = addChip(getString(R.string.loading), quizId);
+        binding.chipGroupLeaderboard.check(
+                quizId.equals(viewModel.getQuizId()) ? quizChip.getId() : global.getId());
+        viewModel.observeQuiz(quizId).observe(this, quiz -> showQuizChip(quizChip, global, quiz));
+    }
+
+    /** Titlul quiz-ului pe chip; un quiz care nu (mai) există lasă doar clasamentul global. */
+    private void showQuizChip(@NonNull Chip quizChip, @NonNull Chip global,
+                              @Nullable QuizWithCategories quiz) {
+        if (quiz == null) {
+            binding.chipGroupLeaderboard.check(global.getId());
+            binding.scrollChips.setVisibility(View.GONE);
+            return;
+        }
+        quizChip.setText(getString(R.string.details_title, quiz.getIcon(), quiz.quiz.getTitle()));
     }
 
     /** Un chip atins când era tăiat de marginea ecranului este adus complet în vedere. */
@@ -113,21 +125,21 @@ public class LeaderboardActivity extends AppCompatActivity {
     }
 
     @NonNull
-    private Chip addChip(@NonNull String text, @Nullable String categoryId) {
+    private Chip addChip(@NonNull String text, @Nullable String quizId) {
         Chip chip = (Chip) getLayoutInflater().inflate(R.layout.chip_leaderboard_filter,
                 binding.chipGroupLeaderboard, false);
         chip.setId(View.generateViewId());
         chip.setText(text);
-        chip.setTag(categoryId);
+        chip.setTag(quizId);
         binding.chipGroupLeaderboard.addView(chip);
         return chip;
     }
 
     private void render(@NonNull LeaderboardViewModel.UiState state) {
-        boolean global = viewModel.getCategoryId() == null;
+        boolean global = viewModel.getQuizId() == null;
         binding.textDescription.setText(global
                 ? R.string.leaderboard_description_global
-                : R.string.leaderboard_description_category);
+                : R.string.leaderboard_description_quiz);
         binding.swipeRefresh.setRefreshing(state.loading);
 
         boolean empty = state.items.isEmpty();

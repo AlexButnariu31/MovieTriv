@@ -41,6 +41,11 @@
             android:name=".ui.main.MainActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.quizlist.QuizListActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+
         <!-- Jocul își păstrează starea la rotire prin QuizViewModel (fără configChanges). -->
         <activity
             android:name=".ui.quiz.QuizActivity"

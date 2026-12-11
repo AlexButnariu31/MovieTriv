@@ -17,7 +17,7 @@ import com.example.myapplication.data.local.PendingRecords;
 import com.example.myapplication.data.local.QuestionSeeder;
 import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.data.repository.LeaderboardRepository;
-import com.example.myapplication.data.repository.QuestionRepository;
+import com.example.myapplication.data.repository.QuizRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
 import com.example.myapplication.util.NetworkMonitor;
 import com.example.myapplication.util.NotificationHelper;
@@ -44,13 +44,13 @@ public class MovieTriviaApp extends Application {
     private static final String APP_LANGUAGE = "ro";
 
     /**
-     * Firul pe care rulează toate operațiile Room. Fiind unul singur, încărcarea întrebărilor
+     * Firul pe care rulează toate operațiile Room. Fiind unul singur, încărcarea quiz-urilor
      * pornită în {@link #onCreate()} se termină înaintea oricărei interogări de mai târziu.
      */
     private final ExecutorService databaseExecutor = Executors.newSingleThreadExecutor();
 
     private AppDatabase database;
-    private QuestionRepository questionRepository;
+    private QuizRepository quizRepository;
     private ScoreRepository scoreRepository;
     private LeaderboardRepository leaderboardRepository;
     private GamePreferences gamePreferences;
@@ -74,8 +74,8 @@ public class MovieTriviaApp extends Application {
         Executor mainExecutor = ContextCompat.getMainExecutor(this);
         FirebaseFirestore firestore = FirebaseFirestore.getInstance();
         NetworkMonitor networkMonitor = new NetworkMonitor(this);
-        questionRepository = new QuestionRepository(database.questionDao(), databaseExecutor,
-                mainExecutor);
+        quizRepository = new QuizRepository(database.quizDao(), database.questionDao(),
+                databaseExecutor, mainExecutor);
         scoreRepository = new ScoreRepository(database.gameHistoryDao(), firestore,
                 new PendingRecords(this), networkMonitor::isOnline, databaseExecutor, mainExecutor);
         leaderboardRepository = new LeaderboardRepository(firestore);
@@ -85,8 +85,8 @@ public class MovieTriviaApp extends Application {
             // programarea este unică (KEEP), deci nu se dublează la fiecare pornire
             ReminderScheduler.schedule(this);
         }
-        // la prima pornire (sau când crește versiunea din questions.json) întrebările se
-        // încarcă din assets, pe firul bazei de date
+        // la prima pornire (sau când crește versiunea din quizzes.json) quiz-urile și
+        // întrebările lor se încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
         // recordurile făcute fără internet pleacă spre clasament când revine conexiunea
         // (și la pornirea aplicației, dacă există deja internet)
@@ -134,8 +134,8 @@ public class MovieTriviaApp extends Application {
     }
 
     @NonNull
-    public QuestionRepository getQuestionRepository() {
-        return questionRepository;
+    public QuizRepository getQuizRepository() {
+        return quizRepository;
     }
 
     @NonNull

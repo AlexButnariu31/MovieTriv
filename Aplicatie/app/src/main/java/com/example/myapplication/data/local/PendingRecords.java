@@ -12,45 +12,51 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Categoriile în care recordul local nu a ajuns încă în clasamentul online: partide jucate fără
+ * Quiz-urile în care recordul local nu a ajuns încă în clasamentul online: partide jucate fără
  * internet sau o tranzacție eșuată. Lista stă în SharedPreferences, ca să rămână și după
  * închiderea aplicației, iar {@code ScoreRepository} o golește când trimiterea reușește.
  *
- * <p>Fiecare intrare are forma {@code uid/categoryId}, ca fiecare cont de pe telefon să-și
- * trimită doar propriile recorduri.</p>
+ * <p>Fiecare intrare are forma {@code uid/quizId}, ca fiecare cont de pe telefon să-și trimită
+ * doar propriile recorduri. Intrările vechi, pe categorii (dinainte de quiz-urile fixe), stăteau
+ * sub altă cheie și se șterg la prima folosire.</p>
  */
 public class PendingRecords {
 
     private static final String FILE = "pending_records";
-    private static final String KEY_ENTRIES = "entries";
+    private static final String KEY_ENTRIES = "quiz_entries";
+    /** Cheia listei vechi, cu recorduri pe categorii. */
+    private static final String KEY_OLD_ENTRIES = "entries";
     private static final char SEPARATOR = '/';
 
     private final SharedPreferences preferences;
 
     public PendingRecords(@NonNull Context context) {
         preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        if (preferences.contains(KEY_OLD_ENTRIES)) {
+            preferences.edit().remove(KEY_OLD_ENTRIES).apply();
+        }
     }
 
-    /** Marchează recordul din categorie ca netrimis. */
-    public synchronized void add(@NonNull String uid, @NonNull String categoryId) {
+    /** Marchează recordul din quiz ca netrimis. */
+    public synchronized void add(@NonNull String uid, @NonNull String quizId) {
         Set<String> entries = new HashSet<>(entries());
-        if (entries.add(key(uid, categoryId))) {
+        if (entries.add(key(uid, quizId))) {
             preferences.edit().putStringSet(KEY_ENTRIES, entries).apply();
         }
     }
 
-    /** Recordul din categorie a ajuns în clasament (sau nu mai există nimic de trimis). */
-    public synchronized void remove(@NonNull String uid, @NonNull String categoryId) {
+    /** Recordul din quiz a ajuns în clasament (sau nu mai există nimic de trimis). */
+    public synchronized void remove(@NonNull String uid, @NonNull String quizId) {
         Set<String> entries = new HashSet<>(entries());
-        if (entries.remove(key(uid, categoryId))) {
+        if (entries.remove(key(uid, quizId))) {
             preferences.edit().putStringSet(KEY_ENTRIES, entries).apply();
         }
     }
 
-    /** Categoriile cu recorduri netrimise ale utilizatorului. */
+    /** Quiz-urile cu recorduri netrimise ale utilizatorului. */
     @NonNull
-    public synchronized List<String> categoriesFor(@NonNull String uid) {
-        return categoriesFor(entries(), uid);
+    public synchronized List<String> quizzesFor(@NonNull String uid) {
+        return quizzesFor(entries(), uid);
     }
 
     @NonNull
@@ -59,21 +65,21 @@ public class PendingRecords {
     }
 
     @NonNull
-    static String key(@NonNull String uid, @NonNull String categoryId) {
-        return uid + SEPARATOR + categoryId;
+    static String key(@NonNull String uid, @NonNull String quizId) {
+        return uid + SEPARATOR + quizId;
     }
 
-    /** Categoriile din {@code entries} care îi aparțin lui {@code uid}, sortate. */
+    /** Quiz-urile din {@code entries} care îi aparțin lui {@code uid}, sortate. */
     @NonNull
-    static List<String> categoriesFor(@NonNull Set<String> entries, @NonNull String uid) {
+    static List<String> quizzesFor(@NonNull Set<String> entries, @NonNull String uid) {
         String prefix = uid + SEPARATOR;
-        List<String> categories = new ArrayList<>();
+        List<String> quizzes = new ArrayList<>();
         for (String entry : entries) {
             if (entry.startsWith(prefix)) {
-                categories.add(entry.substring(prefix.length()));
+                quizzes.add(entry.substring(prefix.length()));
             }
         }
-        Collections.sort(categories);
-        return categories;
+        Collections.sort(quizzes);
+        return quizzes;
     }
 }
