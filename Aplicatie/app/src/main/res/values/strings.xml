@@ -10,13 +10,16 @@
     <string name="action_forgot_password">Am uitat parola</string>
     <string name="action_login">Autentificare</string>
     <string name="action_create_account">Cont nou</string>
+    <string name="login_or">sau</string>
+    <string name="action_google">Continuă cu Google</string>
+    <string name="login_google_hint">Numele contului Google va apărea în clasament. Îl poți schimba oricând din Profil.</string>
     <string name="action_logout">Deconectare</string>
     <string name="reset_email_sent">Dacă există un cont cu această adresă, vei primi un email pentru resetarea parolei.</string>
 
     <!-- Despre (atribuirea cerută de licența CC BY-SA 4.0 pentru întrebările din Open Trivia Database) -->
     <string name="action_about">Despre</string>
     <string name="about_title">Despre Movie Trivia</string>
-    <string name="about_message">Movie Trivia este un joc de quiz-uri despre filme: fiecare quiz are 10 întrebări, iar quiz-urile sunt grupate în 11 categorii.\n\nÎntrebările originale au fost scrise special pentru această aplicație.\n\nUnele întrebări provin din Open Trivia Database (https://opentdb.com) și sunt folosite sub licența CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Au fost traduse în română și adaptate, iar întrebările adaptate rămân sub aceeași licență.</string>
+    <string name="about_message">Movie Trivia este un joc de quiz-uri despre filme: fiecare quiz are 10 întrebări, iar quiz-urile sunt grupate în 11 categorii.\n\nÎntrebările originale au fost scrise special pentru această aplicație.\n\nUnele întrebări provin din Open Trivia Database (https://opentdb.com) și sunt folosite sub licența CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Au fost traduse în română și adaptate, iar întrebările adaptate rămân sub aceeași licență.\n\nIconițele vin din Material Icons (Google, licența Apache 2.0), iar fontul Nunito, din Google Fonts (licența SIL Open Font License).</string>
 
     <!-- Înregistrare (RegisterActivity) -->
     <string name="register_title">Cont nou</string>
@@ -47,6 +50,9 @@
     <string name="auth_error_too_many_requests">Prea multe încercări. Așteaptă puțin și încearcă din nou.</string>
     <string name="auth_error_profile">Contul a fost creat, dar profilul nu a putut fi salvat. Autentifică-te pentru a încerca din nou.</string>
     <string name="auth_error_profile_load">Profilul nu a putut fi încărcat. Încearcă din nou.</string>
+    <string name="auth_error_google">Conectarea cu Google nu a reușit. Verifică internetul și încearcă din nou.</string>
+    <string name="auth_error_google_no_account">Nu există un cont Google pe acest telefon. Adaugă unul din setările telefonului.</string>
+    <string name="auth_error_google_unavailable">Conectarea cu Google nu este disponibilă pe acest telefon.</string>
     <string name="auth_error_generic">A apărut o eroare. Încearcă din nou.</string>
 
     <!-- Categorii (clasa model.Category) -->
@@ -76,8 +82,9 @@
     <string name="category_group_collections">Colecții</string>
 
     <!-- Ecranul principal (ui.main.MainActivity) -->
+    <!-- emoji-ul unei categorii, urmat de un titlu -->
+    <string name="emoji_and_title" translatable="false">%1$s %2$s</string>
     <string name="welcome">Bun venit, %1$s!</string>
-    <string name="main_subtitle">Alege o categorie, apoi un quiz, și testează-ți cunoștințele despre filme.</string>
     <plurals name="quiz_count">
         <item quantity="one">%d quiz</item>
         <item quantity="few">%d quiz-uri</item>
@@ -89,6 +96,17 @@
         <item quantity="other">%d jucate</item>
     </plurals>
     <string name="category_quiz_progress">%1$s · %2$s</string>
+
+    <!-- Cardul „Statistici” (ecranul principal) și „Statisticile mele” (ecranul Statistici) -->
+    <string name="stats_card_title">Statisticile tale</string>
+    <string name="stats_total_score">Scor total</string>
+    <string name="stats_games_played">Partide jucate</string>
+    <string name="stats_quizzes_completed">Quiz-uri terminate</string>
+    <string name="stats_average">Media pe întrebare</string>
+    <string name="stats_quiz_progress">%1$d / %2$d</string>
+    <string name="stats_average_value">%1$.1f</string>
+    <string name="stats_unknown">—</string>
+    <string name="action_view_stats">Vezi statisticile</string>
     <plurals name="question_count">
         <item quantity="one">%d întrebare</item>
         <item quantity="few">%d întrebări</item>
@@ -102,8 +120,14 @@
     <string name="quiz_not_played">Nejucat</string>
     <string name="quiz_record_badge">Record\n%1$.1f</string>
 
+    <!-- Căutarea (ui.search.SearchActivity) -->
+    <string name="search_hint">Caută un quiz sau o categorie</string>
+    <string name="search_all">Toate</string>
+    <string name="search_filter_label">Alege categoria</string>
+    <string name="search_no_results">Niciun quiz găsit pentru «%1$s».</string>
+
     <!-- Options Menu (res/menu/main_menu.xml) -->
-    <string name="action_leaderboard">Clasament</string>
+    <string name="action_search">Caută</string>
     <string name="action_profile">Profil</string>
     <string name="action_settings">Setări</string>
     <string name="logout_confirm_title">Te deconectezi?</string>
@@ -116,7 +140,6 @@
     <string name="action_play">Joacă</string>
     <string name="action_quiz_leaderboard">Clasamentul quiz-ului</string>
     <string name="action_reset_history">Resetează istoricul local</string>
-    <string name="details_title">%1$s %2$s</string>
     <string name="details_message">%1$s\n\n%2$s\n%3$s\nRecordul tău: %4$s</string>
     <string name="details_best_value">%1$.1f puncte / întrebare</string>
     <string name="details_best_none">încă nu ai jucat acest quiz</string>
@@ -157,10 +180,12 @@
     </plurals>
     <string name="quiz_feedback_wrong">Greșit! Răspunsul corect: %1$s</string>
     <string name="quiz_feedback_timeout">Timpul a expirat! Răspunsul corect: %1$s</string>
+    <string name="quiz_feedback_skipped">Întrebare sărită. Răspunsul corect: %1$s</string>
+    <string name="quiz_skip_hint">Scutură telefonul ca să sari peste întrebare\n(o dată pe joc)</string>
     <string name="quiz_answer_correct">%1$s – răspuns corect</string>
     <string name="quiz_answer_wrong">%1$s – răspuns greșit</string>
     <string name="quiz_exit">Ieși din joc</string>
-    <string name="quiz_exit_title">Părăsiți jocul?</string>
+    <string name="quiz_exit_title">Părăsești jocul?</string>
     <string name="quiz_exit_message">Partida se va încheia, iar scorul ei nu va fi salvat.</string>
     <string name="action_exit">Ieși</string>
     <string name="action_continue">Continuă</string>
@@ -172,12 +197,15 @@
     <string name="result_headline_low">Mai încearcă! 🎞️</string>
     <string name="result_quiz">Quiz: %1$s</string>
     <string name="result_score_label">Scor final</string>
+    <string name="result_percent_correct">%1$d%% corecte</string>
+    <string name="result_score_description">Scor final: %1$s, %2$d%% răspunsuri corecte</string>
     <plurals name="result_max_score">
         <item quantity="one">din %1$s punct posibil</item>
         <item quantity="few">din %1$s puncte posibile</item>
         <item quantity="other">din %1$s de puncte posibile</item>
     </plurals>
     <string name="result_correct" tools:ignore="PluralsCandidate">Răspunsuri corecte: %1$d din %2$d</string>
+    <string name="result_skipped" tools:ignore="PluralsCandidate">Întrebări sărite: %1$d</string>
     <string name="result_average">Punctaj mediu: %1$.1f puncte / întrebare</string>
     <string name="action_play_again">Joacă din nou</string>
     <string name="action_other_quizzes">Alte quiz-uri</string>
@@ -186,11 +214,24 @@
     <string name="result_new_record">🏅 Record nou!</string>
     <string name="result_new_record_detail">Cel mai bun punctaj al tău în acest quiz.</string>
     <string name="result_leaderboard_offline">Fără internet: partida este salvată pe telefon, iar recordul va fi trimis în clasament când revine conexiunea.</string>
+    <string name="result_leaderboard_refused">Recordul nu a putut fi trimis în clasament. Partida este salvată pe telefon, iar recordul va fi trimis din nou la următoarea pornire a aplicației.</string>
 
-    <!-- Clasamentul (ui.leaderboard.LeaderboardActivity) -->
-    <string name="leaderboard_title">Clasament</string>
-    <string name="leaderboard_filter_label">Alege clasamentul</string>
-    <string name="leaderboard_global">🌍 Global</string>
+    <!-- Statisticile, fostul Clasament (ui.leaderboard.LeaderboardActivity) -->
+    <string name="stats_title">Statistici</string>
+    <string name="stats_my_stats">Statisticile mele</string>
+    <string name="stats_tab_global">Global</string>
+    <string name="stats_tab_quiz">Pe quiz</string>
+    <string name="stats_pick_quiz_hint">Alege un quiz</string>
+    <string name="stats_pick_quiz_message">Alege un quiz din listă ca să-i vezi clasamentul.</string>
+    <string name="stats_popular_description">Cele mai populare quiz-uri, după numărul de jucători. Alege unul ca să-i vezi clasamentul.</string>
+    <plurals name="stats_popular_players">
+        <item quantity="one">%d jucător</item>
+        <item quantity="few">%d jucători</item>
+        <item quantity="other">%d de jucători</item>
+    </plurals>
+    <string name="stats_popular_best">🥇 %1$s</string>
+    <string name="stats_popular_best_score">cel mai bun scor</string>
+    <string name="stats_popular_row_description">%1$s, %2$s, cel mai bun scor: %3$s, obținut de %4$s</string>
     <string name="leaderboard_description_global">Suma recordurilor din toate quiz-urile: scorul total crește doar când îți depășești un record.</string>
     <string name="leaderboard_description_quiz">Cel mai bun punctaj mediu pe întrebare obținut în acest quiz.</string>
     <string name="leaderboard_offline">Date offline: se afișează ultimul clasament salvat pe telefon.</string>
