@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fontul Nunito, obișnuit (textul), de pe Google Fonts (licență SIL Open Font License, cu ă, â, î, ș, ț).
+     Este un font descărcabil: Google Play Services îl aduce pe telefon, iar până atunci (sau
+     fără Play Services) textul folosește fontul sistemului. Atributele sunt app:, nu android:,
+     pentru că doar așa fontul îl încarcă AppCompat, fără să blocheze ecranul la pornire. -->
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    app:fontProviderAuthority="com.google.android.gms.fonts"
+    app:fontProviderCerts="@array/com_google_android_gms_fonts_certs"
+    app:fontProviderPackage="com.google.android.gms"
+    app:fontProviderQuery="name=Nunito&amp;weight=400"
+    tools:ignore="FontValidation" />
