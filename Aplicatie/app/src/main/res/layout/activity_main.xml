@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ecranul principal: bara de sus (cu mesajul de bun venit și filtrul) și grila de categorii.
+<!-- Ecranul principal: bara de sus (cu mesajul de bun venit) și grila de categorii, împărțită
+     în „Genuri” și „Colecții”.
      Spațiul pentru barele de sistem se aplică din cod (MainActivity.applyWindowInsets). -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -38,54 +39,8 @@
             android:paddingHorizontal="@dimen/spacing_medium"
             android:text="@string/main_subtitle"
             android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:paddingBottom="@dimen/spacing_small"
             android:textColor="?attr/colorOnSurfaceVariant" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chip_group_filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/filter_label"
-                android:paddingHorizontal="@dimen/spacing_medium"
-                android:paddingVertical="@dimen/spacing_small"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_all"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/filter_all" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_genre"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/filter_genre" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_decade"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/filter_decade" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_actors"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/filter_actors" />
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -95,7 +50,7 @@
         android:clipToPadding="false"
         android:padding="@dimen/grid_padding"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:itemCount="10"
+        tools:itemCount="13"
         tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         tools:listitem="@layout/item_category"
         tools:spanCount="2" />

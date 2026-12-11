@@ -4,16 +4,17 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
-import androidx.lifecycle.MutableLiveData;
 
 import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.data.local.GameHistoryDao;
+import com.example.myapplication.data.local.QuizDao;
+import com.example.myapplication.data.repository.QuizRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
 import com.example.myapplication.model.Category;
-import com.example.myapplication.util.Event;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.util.ArrayList;
@@ -23,138 +24,112 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Starea ecranului principal: lista de categorii (cu numărul de întrebări și recordul personal),
- * filtrul ales în ChipGroup și mesajele pentru Snackbar.
+ * Starea ecranului principal: grila de categorii, împărțită în „Genuri” și „Colecții”, cu
+ * numărul de quiz-uri din fiecare categorie și câte dintre ele a jucat utilizatorul.
  *
- * <p>Lista afișată se recalculează (MediatorLiveData) când se schimbă oricare dintre cele trei
- * surse: numărul de întrebări, recordurile din Room sau filtrul. ViewModel-ul supraviețuiește
- * rotirii, deci filtrul ales rămâne.</p>
+ * <p>Lista se recalculează (MediatorLiveData) când se schimbă oricare dintre surse: numărul de
+ * quiz-uri (după încărcarea lor din assets) sau istoricul partidelor din Room.</p>
  */
 public class MainViewModel extends AndroidViewModel {
 
-    private final ScoreRepository scoreRepository;
-    /** UID-ul utilizatorului logat; istoricul din Room este separat pe conturi. */
-    @NonNull
-    private final String uid;
-
-    private final MutableLiveData<CategoryFilter> filter = new MutableLiveData<>(CategoryFilter.ALL);
     private final MediatorLiveData<List<CategoryItem>> categories = new MediatorLiveData<>();
-    private final MutableLiveData<Event<HistoryReset>> historyReset = new MutableLiveData<>();
 
     @Nullable
-    private Map<String, Integer> questionCounts;
-    private Map<String, Double> bestAverages = Collections.emptyMap();
-    private List<CategoryItem> allItems = Collections.emptyList();
+    private Map<String, Integer> quizCounts;
+    @Nullable
+    private Integer totalQuizzes;
+    private Map<String, Integer> played = Collections.emptyMap();
+    private int totalPlayed;
 
     public MainViewModel(@NonNull Application application) {
         super(application);
         MovieTriviaApp app = MovieTriviaApp.from(application);
-        scoreRepository = app.getScoreRepository();
+        QuizRepository quizRepository = app.getQuizRepository();
+        ScoreRepository scoreRepository = app.getScoreRepository();
         FirebaseUser user = app.getAuthRepository().getCurrentUser();
-        uid = user == null ? "" : user.getUid();
+        String uid = user == null ? "" : user.getUid();
 
-        categories.addSource(filter, value -> rebuild());
+        categories.addSource(quizRepository.observeCategoryCounts(), rows -> {
+            quizCounts = countsOf(rows);
+            rebuild();
+        });
+        categories.addSource(quizRepository.observeQuizCount(), count -> {
+            totalQuizzes = count;
+            rebuild();
+        });
         if (!uid.isEmpty()) {
-            categories.addSource(scoreRepository.observeBestAverages(uid), rows -> {
-                bestAverages = toMap(rows);
+            categories.addSource(scoreRepository.observePlayedPerCategory(uid), rows -> {
+                played = playedOf(rows);
+                rebuild();
+            });
+            categories.addSource(scoreRepository.observePlayedQuizCount(uid), count -> {
+                totalPlayed = count == null ? 0 : count;
                 rebuild();
             });
         }
         rebuild();
-        // întrebările nu se schimbă cât rulează aplicația, deci numărul lor se citește o dată
-        app.getQuestionRepository().getQuestionCounts(counts -> {
-            questionCounts = counts;
-            rebuild();
-        });
     }
 
-    /** Cardurile care trec de filtrul ales. */
+    /** Titlurile de grup și cardurile categoriilor, în ordinea de pe ecran. */
     @NonNull
     public LiveData<List<CategoryItem>> getCategories() {
         return categories;
     }
 
-    @NonNull
-    public CategoryFilter getFilter() {
-        CategoryFilter value = filter.getValue();
-        return value == null ? CategoryFilter.ALL : value;
-    }
-
-    public void setFilter(@NonNull CategoryFilter value) {
-        if (value != filter.getValue()) {
-            filter.setValue(value);
-        }
-    }
-
-    /** Rezultatul unei resetări de istoric, de afișat o singură dată într-un Snackbar. */
-    @NonNull
-    public LiveData<Event<HistoryReset>> getHistoryReset() {
-        return historyReset;
-    }
-
-    /** Cardul unei categorii, chiar dacă filtrul curent îl ascunde (de exemplu, pentru BottomSheet). */
-    @Nullable
-    public CategoryItem findItem(@Nullable String categoryId) {
-        for (CategoryItem item : allItems) {
-            if (item.getCategory().getId().equals(categoryId)) {
-                return item;
-            }
-        }
-        return null;
+    private void rebuild() {
+        categories.setValue(buildItems(quizCounts, totalQuizzes, played, totalPlayed));
     }
 
     /**
-     * Șterge istoricul local al utilizatorului pentru o categorie (după confirmare). Room
-     * actualizează singur recordurile, deci cardul revine la „Încă nejucată”.
+     * Grila: titlul „Genuri”, cele 6 genuri, titlul „Colecții” și cele 5 colecții. General
+     * numără toate quiz-urile; cât timp numerele nu sunt citite, cardurile arată „Se încarcă…”.
      */
-    public void resetHistory(@NonNull Category category) {
-        if (uid.isEmpty()) {
-            return;
-        }
-        scoreRepository.resetHistory(uid, category.getId(),
-                deleted -> historyReset.setValue(new Event<>(new HistoryReset(category, deleted))));
-    }
-
-    private void rebuild() {
-        List<CategoryItem> items = new ArrayList<>(Category.ALL.size());
+    @VisibleForTesting
+    @NonNull
+    static List<CategoryItem> buildItems(@Nullable Map<String, Integer> quizCounts,
+                                         @Nullable Integer totalQuizzes,
+                                         @NonNull Map<String, Integer> played, int totalPlayed) {
+        List<CategoryItem> items = new ArrayList<>(Category.ALL.size() + 2);
+        Category.Group group = null;
         for (Category category : Category.ALL) {
-            Integer count = questionCounts == null ? null : questionCounts.get(category.getId());
-            items.add(new CategoryItem(category,
-                    count == null ? CategoryItem.UNKNOWN_COUNT : count,
-                    bestAverages.get(category.getId())));
-        }
-        allItems = Collections.unmodifiableList(items);
-
-        CategoryFilter current = getFilter();
-        List<CategoryItem> visible = new ArrayList<>();
-        for (CategoryItem item : items) {
-            if (current.matches(item.getCategory())) {
-                visible.add(item);
+            if (category.getGroup() != group) {
+                group = category.getGroup();
+                items.add(CategoryItem.header(group));
             }
+            int count;
+            int playedCount;
+            if (category.isAll()) {
+                count = totalQuizzes == null ? CategoryItem.UNKNOWN_COUNT : totalQuizzes;
+                playedCount = totalPlayed;
+            } else {
+                Integer value = quizCounts == null ? null : quizCounts.get(category.getId());
+                count = quizCounts == null ? CategoryItem.UNKNOWN_COUNT : value == null ? 0 : value;
+                Integer playedValue = played.get(category.getId());
+                playedCount = playedValue == null ? 0 : playedValue;
+            }
+            items.add(CategoryItem.category(category, count, playedCount));
         }
-        categories.setValue(Collections.unmodifiableList(visible));
-    }
-
-    /** Câte partide s-au șters dintr-o categorie la „Resetează istoricul local”. */
-    public static final class HistoryReset {
-        @NonNull
-        public final Category category;
-        public final int deletedGames;
-
-        HistoryReset(@NonNull Category category, int deletedGames) {
-            this.category = category;
-            this.deletedGames = deletedGames;
-        }
+        return Collections.unmodifiableList(items);
     }
 
     @NonNull
-    private static Map<String, Double> toMap(@Nullable List<GameHistoryDao.CategoryBest> rows) {
-        if (rows == null || rows.isEmpty()) {
-            return Collections.emptyMap();
+    private static Map<String, Integer> countsOf(@Nullable List<QuizDao.CategoryCount> rows) {
+        Map<String, Integer> map = new HashMap<>();
+        if (rows != null) {
+            for (QuizDao.CategoryCount row : rows) {
+                map.put(row.categoryId, row.quizCount);
+            }
         }
-        Map<String, Double> map = new HashMap<>();
-        for (GameHistoryDao.CategoryBest row : rows) {
-            map.put(row.categoryId, row.bestAverage);
+        return map;
+    }
+
+    @NonNull
+    private static Map<String, Integer> playedOf(@Nullable List<GameHistoryDao.CategoryPlayed> rows) {
+        Map<String, Integer> map = new HashMap<>();
+        if (rows != null) {
+            for (GameHistoryDao.CategoryPlayed row : rows) {
+                map.put(row.categoryId, row.played);
+            }
         }
         return map;
     }

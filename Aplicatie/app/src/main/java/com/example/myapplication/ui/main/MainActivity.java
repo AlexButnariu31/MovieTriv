@@ -11,7 +11,6 @@ import android.view.MenuItem;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,25 +23,23 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
 import com.example.myapplication.data.repository.AuthRepository;
-import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.databinding.ActivityMainBinding;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.ui.auth.LoginActivity;
 import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
+import com.example.myapplication.ui.quizlist.QuizListActivity;
 import com.example.myapplication.ui.profile.ProfileActivity;
 import com.example.myapplication.ui.settings.SettingsActivity;
 import com.example.myapplication.util.Validators;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 
 /**
- * Ecranul principal (etapa 5): mesajul de bun venit, filtrul de categorii (ChipGroup), grila de
- * categorii și meniurile.
+ * Ecranul principal (etapa 5): mesajul de bun venit, grila de categorii (împărțită în „Genuri”
+ * și „Colecții”) și meniurile.
  *
  * <ul>
- *   <li>click pe card → {@link StartQuizBottomSheet};</li>
- *   <li>long click pe card → meniu contextual: Detalii, Joacă, Resetează istoricul local;</li>
+ *   <li>click pe card → {@link QuizListActivity}, lista de quiz-uri a categoriei;</li>
  *   <li>Options Menu (res/menu/main_menu.xml): Clasament, Profil, Setări, Despre, Deconectare;
  *   primele trei deschid {@link LeaderboardActivity}, {@link ProfileActivity} și
  *   {@link SettingsActivity}.</li>
@@ -53,8 +50,6 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
     private ActivityMainBinding binding;
     private MainViewModel viewModel;
     private AuthRepository authRepository;
-    /** Filtrul listei afișate acum în grilă. */
-    private CategoryFilter shownFilter;
 
     /** Deschide ecranul principal și închide ecranele de autentificare din spate. */
     public static void open(@NonNull Activity from) {
@@ -80,41 +75,20 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
         setSupportActionBar(binding.toolbar);
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
-        // după rotire grila își păstrează poziția; o readucem sus doar când se schimbă filtrul
-        shownFilter = viewModel.getFilter();
 
         CategoryAdapter adapter = new CategoryAdapter(this);
-        binding.recyclerCategories.setLayoutManager(new GridLayoutManager(this,
-                getResources().getInteger(R.integer.category_columns)));
+        int columns = getResources().getInteger(R.integer.category_columns);
+        GridLayoutManager layoutManager = new GridLayoutManager(this, columns);
+        // titlurile de grup („Genuri”, „Colecții”) ocupă un rând întreg
+        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                return adapter.isHeader(position) ? columns : 1;
+            }
+        });
+        binding.recyclerCategories.setLayoutManager(layoutManager);
         binding.recyclerCategories.setAdapter(adapter);
-        viewModel.getCategories().observe(this, items -> {
-            CategoryFilter filter = viewModel.getFilter();
-            if (filter == shownFilter) {
-                adapter.submitList(items);
-            } else {
-                // altă selecție: lista pornește de sus (altfel ar păstra cardul din vârf)
-                shownFilter = filter;
-                adapter.submitList(items, () -> binding.recyclerCategories.scrollToPosition(0));
-            }
-        });
-
-        binding.chipGroupFilter.check(chipFor(viewModel.getFilter()));
-        binding.chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (!checkedIds.isEmpty()) {
-                viewModel.setFilter(filterFor(checkedIds.get(0)));
-            }
-        });
-
-        viewModel.getHistoryReset().observe(this, event -> {
-            MainViewModel.HistoryReset reset = event.getContentIfNotHandled();
-            if (reset != null) {
-                String title = getString(reset.category.getTitleRes());
-                showSnackbar(reset.deletedGames == 0
-                        ? getString(R.string.history_empty, title)
-                        : getResources().getQuantityString(R.plurals.history_deleted,
-                        reset.deletedGames, reset.deletedGames, title));
-            }
-        });
+        viewModel.getCategories().observe(this, adapter::submitList);
     }
 
     /** Salutul se reface la revenire, ca să apară numele nou după schimbarea lui din profil. */
@@ -131,7 +105,6 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
     /**
      * Edge-to-edge: bara de sus primește spațiul barei de stare, grila pe cel al barei de
      * navigare (derulează pe sub ea), iar în peisaj totul se retrage din dreptul barelor laterale.
-     * Insets nu sunt consumate, ca Snackbar-ul să se poată poziționa singur deasupra navigării.
      */
     private void applyWindowInsets() {
         int gridPadding = binding.recyclerCategories.getPaddingBottom();
@@ -152,85 +125,8 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
     // ---- grila de categorii ----
 
     @Override
-    public void onCategoryClick(@NonNull CategoryItem item) {
-        if (!item.isCountKnown()) {
-            showSnackbar(getString(R.string.loading));
-            return;
-        }
-        if (item.getQuestionCount() < QuestionRepository.MIN_QUESTIONS) {
-            showSnackbar(getString(R.string.not_enough_questions, QuestionRepository.MIN_QUESTIONS));
-            return;
-        }
-        StartQuizBottomSheet.show(getSupportFragmentManager(), item.getCategory(),
-                item.getQuestionCount());
-    }
-
-    @Override
-    public void onCategoryMenuItem(@NonNull CategoryItem item, @IdRes int menuItemId) {
-        if (menuItemId == R.id.action_details) {
-            showDetailsDialog(item);
-        } else if (menuItemId == R.id.action_play) {
-            onCategoryClick(item);
-        } else if (menuItemId == R.id.action_reset_history) {
-            confirmResetHistory(item.getCategory());
-        }
-    }
-
-    private void showDetailsDialog(@NonNull CategoryItem item) {
-        Category category = item.getCategory();
-        String count = item.isCountKnown()
-                ? String.valueOf(item.getQuestionCount())
-                : getString(R.string.loading);
-        Double best = item.getBestAverage();
-        String bestText = best == null
-                ? getString(R.string.details_best_none)
-                : getString(R.string.details_best_value, best);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.details_title, category.getIcon(),
-                        getString(category.getTitleRes())))
-                .setMessage(getString(R.string.details_message,
-                        getString(category.getDescriptionRes()), count, bestText))
-                .setPositiveButton(R.string.action_play, (dialog, which) -> onCategoryClick(item))
-                .setNegativeButton(R.string.action_close, null)
-                .show();
-    }
-
-    private void confirmResetHistory(@NonNull Category category) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.reset_confirm_title)
-                .setMessage(getString(R.string.reset_confirm_message, getString(category.getTitleRes())))
-                .setPositiveButton(R.string.action_reset, (dialog, which) -> viewModel.resetHistory(category))
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
-
-    // ---- filtrul ----
-
-    @IdRes
-    private static int chipFor(@NonNull CategoryFilter filter) {
-        switch (filter) {
-            case GENRE:
-                return R.id.chip_genre;
-            case DECADE:
-                return R.id.chip_decade;
-            case ACTORS:
-                return R.id.chip_actors;
-            case ALL:
-            default:
-                return R.id.chip_all;
-        }
-    }
-
-    @NonNull
-    private static CategoryFilter filterFor(@IdRes int chipId) {
-        if (chipId == R.id.chip_genre) {
-            return CategoryFilter.GENRE;
-        } else if (chipId == R.id.chip_decade) {
-            return CategoryFilter.DECADE;
-        } else if (chipId == R.id.chip_actors) {
-            return CategoryFilter.ACTORS;
-        }
-        return CategoryFilter.ALL;
+    public void onCategoryClick(@NonNull Category category) {
+        QuizListActivity.start(this, category.getId());
     }
 
     // ---- Options Menu ----
@@ -289,9 +185,5 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
         if (text != null) {
             text.setMovementMethod(LinkMovementMethod.getInstance());
         }
-    }
-
-    private void showSnackbar(@NonNull String text) {
-        Snackbar.make(binding.main, text, Snackbar.LENGTH_LONG).show();
     }
 }
