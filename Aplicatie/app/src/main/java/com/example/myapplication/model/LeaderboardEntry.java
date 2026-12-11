@@ -7,10 +7,10 @@ import com.google.firebase.firestore.ServerTimestamp;
 import java.util.Date;
 
 /**
- * Recordul unui utilizator într-o categorie, documentul Firestore
- * {@code bestScores/{uid}_{categoryId}}, folosit în clasamentul pe categorie.
+ * Recordul unui utilizator într-un quiz, documentul Firestore
+ * {@code bestScores/{uid}_{quizId}}, folosit în clasamentul quiz-ului.
  *
- * <p>Există un singur document pentru fiecare utilizator și categorie; se actualizează doar la
+ * <p>Există un singur document pentru fiecare utilizator și quiz; se actualizează doar la
  * record nou, adică atunci când punctajul mediu pe întrebare ({@link #getAverage()}) crește.
  * Clasamentul global nu folosește această clasă: el citește colecția {@code users}
  * ({@link UserProfile}).</p>
@@ -21,7 +21,7 @@ public class LeaderboardEntry {
 
     private String uid;
     private String displayName;
-    private String categoryId;
+    private String quizId;
     /** Scor ÷ număr de întrebări; criteriul principal de ordonare. */
     private double average;
     private int score;
@@ -39,17 +39,17 @@ public class LeaderboardEntry {
         LeaderboardEntry entry = new LeaderboardEntry();
         entry.uid = game.getUid();
         entry.displayName = displayName;
-        entry.categoryId = game.getCategoryId();
+        entry.quizId = game.getQuizId();
         entry.average = game.getAverage();
         entry.score = game.getScore();
         entry.questionCount = game.getQuestionCount();
         return entry;
     }
 
-    /** ID-ul documentului: câte unul pentru fiecare pereche utilizator–categorie. */
+    /** ID-ul documentului: câte unul pentru fiecare pereche utilizator–quiz. */
     @NonNull
-    public static String documentId(@NonNull String uid, @NonNull String categoryId) {
-        return uid + "_" + categoryId;
+    public static String documentId(@NonNull String uid, @NonNull String quizId) {
+        return uid + "_" + quizId;
     }
 
     /** Spune dacă acest record îl bate pe {@code other} (punctaj mediu, apoi lungimea quiz-ului). */
@@ -76,12 +76,12 @@ public class LeaderboardEntry {
         this.displayName = displayName;
     }
 
-    public String getCategoryId() {
-        return categoryId;
+    public String getQuizId() {
+        return quizId;
     }
 
-    public void setCategoryId(String categoryId) {
-        this.categoryId = categoryId;
+    public void setQuizId(String quizId) {
+        this.quizId = quizId;
     }
 
     public double getAverage() {

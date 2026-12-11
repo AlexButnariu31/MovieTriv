@@ -14,9 +14,9 @@ import java.util.List;
  * Clasamentele din Firestore (etapa 7), câte un rând pentru fiecare utilizator:
  *
  * <ul>
- *   <li>global – colecția {@code users}, ordonată după {@code totalScore} (suma tuturor
- *   partidelor);</li>
- *   <li>pe categorie – colecția {@code bestScores}, ordonată după punctajul mediu pe întrebare,
+ *   <li>global – colecția {@code users}, ordonată după {@code totalScore} (suma recordurilor
+ *   din toate quiz-urile);</li>
+ *   <li>pe quiz – colecția {@code bestScores}, ordonată după punctajul mediu pe întrebare,
  *   apoi după numărul de întrebări. Interogarea cere indexul compus din
  *   {@code firestore.indexes.json}.</li>
  * </ul>
@@ -50,10 +50,10 @@ public class LeaderboardRepository {
                 UserProfile.class, callback);
     }
 
-    /** Clasamentul unei categorii: cele mai bune recorduri (punctaj mediu pe întrebare). */
-    public void loadCategory(@NonNull String categoryId, @NonNull Callback<LeaderboardEntry> callback) {
+    /** Clasamentul unui quiz: cele mai bune recorduri (punctaj mediu pe întrebare). */
+    public void loadQuiz(@NonNull String quizId, @NonNull Callback<LeaderboardEntry> callback) {
         run(db.collection(LeaderboardEntry.COLLECTION)
-                        .whereEqualTo("categoryId", categoryId)
+                        .whereEqualTo("quizId", quizId)
                         .orderBy("average", Query.Direction.DESCENDING)
                         .orderBy("questionCount", Query.Direction.DESCENDING)
                         .limit(LIMIT),

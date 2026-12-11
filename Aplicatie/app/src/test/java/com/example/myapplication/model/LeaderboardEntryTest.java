@@ -9,7 +9,7 @@ import org.junit.Test;
 public class LeaderboardEntryTest {
 
     private static LeaderboardEntry entry(int score, int questions) {
-        return LeaderboardEntry.fromGame("Ana", GameHistory.of("uid1", "drama", questions, 0, score, 0));
+        return LeaderboardEntry.fromGame("Ana", GameHistory.of("uid1", "drama-mix-1", questions, 0, score, 0));
     }
 
     @Test
@@ -26,8 +26,9 @@ public class LeaderboardEntryTest {
     }
 
     @Test
-    public void documentIdHasOneRecordPerUserAndCategory() {
-        assertEquals("uid1_drama", LeaderboardEntry.documentId("uid1", "drama"));
+    public void documentIdHasOneRecordPerUserAndQuiz() {
+        assertEquals("uid1_drama-mix-1", LeaderboardEntry.documentId("uid1", "drama-mix-1"));
+        assertEquals("drama-mix-1", entry(1500, 10).getQuizId());
         assertEquals(150.0, entry(1500, 10).getAverage(), 1e-9);
     }
 }
