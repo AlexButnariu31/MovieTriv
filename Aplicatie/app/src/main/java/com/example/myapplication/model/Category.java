@@ -6,100 +6,93 @@ import androidx.annotation.StringRes;
 
 import com.example.myapplication.R;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * O categorie de quiz. Categoriile sunt definite în cod, nu într-un tabel: fiecare este un
- * filtru aplicat întrebărilor.
+ * O categorie de pe ecranul principal. Categoriile sunt definite în cod, nu într-un tabel; o
+ * categorie deschide lista ei de quiz-uri. Legătura dintre quiz-uri și categorii vine din
+ * tabelul {@code quiz_categories} ({@link QuizCategory}): un quiz poate face parte din 1–3
+ * categorii, de exemplu „Anii ’90 în comedie” apare și la Comedie, și la Decenii.
  *
- * <ul>
- *   <li>gen – {@code genre = ?} (5 categorii);</li>
- *   <li>deceniu – {@code year BETWEEN ? AND ?} (4 categorii);</li>
- *   <li>actori celebri – {@code actor IS NOT NULL} (1 categorie).</li>
- * </ul>
+ * <p>Categoriile sunt împărțite în două grupuri: 6 genuri și 5 colecții. {@link #GENERAL} nu
+ * are quiz-uri proprii: lista ei conține toate quiz-urile ({@link #isAll()}).</p>
  *
- * <p>{@link #getId()} este stabil: apare în Intent extras, în istoricul local și în ID-urile
- * documentelor {@code bestScores}, deci nu trebuie schimbat după ce aplicația e folosită.
- * Titlurile și descrierile afișate sunt în strings.xml, iar iconița este un emoji.</p>
+ * <p>{@link #getId()} este stabil: apare în Intent extras și în fișierul quizzes.json, deci nu
+ * trebuie schimbat. Titlurile și descrierile afișate sunt în strings.xml, iar iconița este un
+ * emoji.</p>
  */
 public final class Category {
 
-    public enum Type { GENRE, DECADE, ACTORS }
+    public enum Group { GENRE, COLLECTION }
 
-    /** Valorile câmpului „genre” din questions.json (trebuie să fie identice). */
-    public static final String GENRE_ACTION = "Acțiune";
-    public static final String GENRE_COMEDY = "Comedie";
-    public static final String GENRE_HORROR = "Horror";
-    public static final String GENRE_SCIFI = "SF";
-    public static final String GENRE_DRAMA = "Dramă";
-
-    /** Limita de sus pentru „anii 2010+”, ca interogarea BETWEEN să rămână aceeași. */
-    public static final int NO_UPPER_YEAR = 9999;
-
-    public static final Category ACTION = genre("action", GENRE_ACTION, "💥",
+    public static final Category ACTION = genre("action", "💥",
             R.string.category_action, R.string.category_action_description);
-    public static final Category COMEDY = genre("comedy", GENRE_COMEDY, "😂",
+    public static final Category ADVENTURE = genre("adventure", "🧭",
+            R.string.category_adventure, R.string.category_adventure_description);
+    public static final Category COMEDY = genre("comedy", "😂",
             R.string.category_comedy, R.string.category_comedy_description);
-    public static final Category HORROR = genre("horror", GENRE_HORROR, "👻",
-            R.string.category_horror, R.string.category_horror_description);
-    public static final Category SCIFI = genre("scifi", GENRE_SCIFI, "🚀",
-            R.string.category_scifi, R.string.category_scifi_description);
-    public static final Category DRAMA = genre("drama", GENRE_DRAMA, "🎭",
+    public static final Category DRAMA = genre("drama", "🎭",
             R.string.category_drama, R.string.category_drama_description);
+    public static final Category HORROR = genre("horror", "👻",
+            R.string.category_horror, R.string.category_horror_description);
+    public static final Category SCIFI = genre("scifi", "🚀",
+            R.string.category_scifi, R.string.category_scifi_description);
 
-    public static final Category EIGHTIES = decade("80s", 1980, 1989, "📼",
-            R.string.category_80s, R.string.category_80s_description);
-    public static final Category NINETIES = decade("90s", 1990, 1999, "📺",
-            R.string.category_90s, R.string.category_90s_description);
-    public static final Category TWO_THOUSANDS = decade("2000s", 2000, 2009, "💿",
-            R.string.category_2000s, R.string.category_2000s_description);
-    public static final Category TWENTY_TENS_PLUS = decade("2010s", 2010, NO_UPPER_YEAR, "📱",
-            R.string.category_2010s, R.string.category_2010s_description);
-
-    public static final Category ACTORS = new Category("actors", Type.ACTORS, null, 0, 0, "🌟",
+    public static final Category GENERAL = collection("general", "🎬",
+            R.string.category_general, R.string.category_general_description);
+    public static final Category ACTORS = collection("actors", "🌟",
             R.string.category_actors, R.string.category_actors_description);
+    public static final Category OSCAR = collection("oscar", "🏆",
+            R.string.category_oscar, R.string.category_oscar_description);
+    public static final Category DISNEY = collection("disney", "🏰",
+            R.string.category_disney, R.string.category_disney_description);
+    public static final Category DECADES = collection("decades", "📅",
+            R.string.category_decades, R.string.category_decades_description);
 
-    /** Cele 10 categorii, în ordinea în care apar pe ecranul principal. */
-    public static final List<Category> ALL = Collections.unmodifiableList(Arrays.asList(
-            ACTION, COMEDY, HORROR, SCIFI, DRAMA,
-            EIGHTIES, NINETIES, TWO_THOUSANDS, TWENTY_TENS_PLUS,
-            ACTORS));
+    /** Cele 6 genuri, în ordinea de pe ecran. */
+    public static final List<Category> GENRES = Collections.unmodifiableList(Arrays.asList(
+            ACTION, ADVENTURE, COMEDY, DRAMA, HORROR, SCIFI));
+
+    /** Cele 5 colecții, cu General prima. */
+    public static final List<Category> COLLECTIONS = Collections.unmodifiableList(Arrays.asList(
+            GENERAL, ACTORS, OSCAR, DISNEY, DECADES));
+
+    /** Toate cele 11 categorii: întâi genurile, apoi colecțiile. */
+    public static final List<Category> ALL;
+
+    static {
+        List<Category> all = new ArrayList<>(GENRES);
+        all.addAll(COLLECTIONS);
+        ALL = Collections.unmodifiableList(all);
+    }
 
     private final String id;
-    private final Type type;
-    @Nullable
-    private final String genre;
-    private final int yearFrom;
-    private final int yearTo;
+    private final Group group;
     private final String icon;
     @StringRes
     private final int titleRes;
     @StringRes
     private final int descriptionRes;
 
-    private Category(@NonNull String id, @NonNull Type type, @Nullable String genre,
-                     int yearFrom, int yearTo, @NonNull String icon,
+    private Category(@NonNull String id, @NonNull Group group, @NonNull String icon,
                      @StringRes int titleRes, @StringRes int descriptionRes) {
         this.id = id;
-        this.type = type;
-        this.genre = genre;
-        this.yearFrom = yearFrom;
-        this.yearTo = yearTo;
+        this.group = group;
         this.icon = icon;
         this.titleRes = titleRes;
         this.descriptionRes = descriptionRes;
     }
 
-    private static Category genre(String id, String genre, String icon, int titleRes,
-                                  int descriptionRes) {
-        return new Category(id, Type.GENRE, genre, 0, 0, icon, titleRes, descriptionRes);
+    private static Category genre(String id, String icon, int titleRes, int descriptionRes) {
+        return new Category(id, Group.GENRE, icon, titleRes, descriptionRes);
     }
 
-    private static Category decade(String id, int from, int to, String icon, int titleRes,
-                                   int descriptionRes) {
-        return new Category(id, Type.DECADE, null, from, to, icon, titleRes, descriptionRes);
+    private static Category collection(String id, String icon, int titleRes, int descriptionRes) {
+        return new Category(id, Group.COLLECTION, icon, titleRes, descriptionRes);
     }
 
     /** Categoria cu ID-ul dat sau {@code null} dacă nu există (de exemplu, un extra lipsă). */
@@ -113,18 +106,32 @@ public final class Category {
         return null;
     }
 
-    /** Spune dacă întrebarea face parte din această categorie (același filtru ca în Room). */
-    public boolean matches(@NonNull Question question) {
-        switch (type) {
-            case GENRE:
-                return genre != null && genre.equals(question.getGenre());
-            case DECADE:
-                return question.getYear() >= yearFrom && question.getYear() <= yearTo;
-            case ACTORS:
-                return question.hasActor();
-            default:
-                return false;
+    /**
+     * Iconița primei categorii (în ordinea de pe ecranul principal) dintre cele cu ID-urile date
+     * sau a categoriei General, dacă niciun ID nu este cunoscut. Așa își alege iconița un quiz.
+     */
+    @NonNull
+    public static String iconFor(@NonNull Collection<String> ids) {
+        for (Category category : ALL) {
+            if (ids.contains(category.id)) {
+                return category.icon;
+            }
         }
+        return GENERAL.icon;
+    }
+
+    /**
+     * Spune dacă un quiz poate fi pus în această categorie în quizzes.json. General nu poate,
+     * pentru că lista ei le cuprinde oricum pe toate.
+     */
+    public static boolean isAssignable(@Nullable String id) {
+        Category category = findById(id);
+        return category != null && !category.isAll();
+    }
+
+    /** {@code true} doar pentru General, a cărei listă conține toate quiz-urile. */
+    public boolean isAll() {
+        return this == GENERAL;
     }
 
     @NonNull
@@ -133,24 +140,8 @@ public final class Category {
     }
 
     @NonNull
-    public Type getType() {
-        return type;
-    }
-
-    /** Genul filtrat; doar pentru {@link Type#GENRE}, altfel {@code null}. */
-    @Nullable
-    public String getGenre() {
-        return genre;
-    }
-
-    /** Primul an inclus; doar pentru {@link Type#DECADE}. */
-    public int getYearFrom() {
-        return yearFrom;
-    }
-
-    /** Ultimul an inclus; doar pentru {@link Type#DECADE}. */
-    public int getYearTo() {
-        return yearTo;
+    public Group getGroup() {
+        return group;
     }
 
     /** Iconița cardului (un emoji, afișat într-un TextView). */

@@ -9,19 +9,15 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
 public class CategoryTest {
 
-    private static Question question(String genre, int year, String actor) {
-        return Question.of("Întrebare de test?", Arrays.asList("A", "B", "C", "D"), 0,
-                genre, year, actor, Question.DIFFICULTY_EASY, Question.SOURCE_ORIGINAL);
-    }
-
     @Test
-    public void thereAreTenCategoriesWithUniqueIds() {
-        assertEquals(10, Category.ALL.size());
+    public void thereAreElevenCategoriesWithUniqueIds() {
+        assertEquals(11, Category.ALL.size());
         Set<String> ids = new HashSet<>();
         for (Category category : Category.ALL) {
             assertTrue("ID duplicat: " + category.getId(), ids.add(category.getId()));
@@ -29,38 +25,62 @@ public class CategoryTest {
     }
 
     @Test
+    public void sixGenresComeBeforeFiveCollections() {
+        assertEquals(6, Category.GENRES.size());
+        assertEquals(5, Category.COLLECTIONS.size());
+        for (int i = 0; i < Category.ALL.size(); i++) {
+            Category.Group expected = i < Category.GENRES.size()
+                    ? Category.Group.GENRE
+                    : Category.Group.COLLECTION;
+            assertSame(expected, Category.ALL.get(i).getGroup());
+        }
+    }
+
+    @Test
+    public void existingIdsStayTheSame() {
+        // ID-urile apar în istoricul local și în quizzes.json, deci nu se schimbă
+        for (String id : Arrays.asList("action", "comedy", "drama", "horror", "scifi", "actors")) {
+            assertTrue(id, Category.findById(id) != null);
+        }
+    }
+
+    @Test
     public void findByIdReturnsTheCategoryOrNull() {
         assertSame(Category.HORROR, Category.findById("horror"));
+        assertSame(Category.DISNEY, Category.findById("disney"));
         assertNull(Category.findById("western"));
+        assertNull(Category.findById("80s"));
         assertNull(Category.findById(null));
     }
 
     @Test
-    public void genreCategoryMatchesOnlyItsGenre() {
-        Question horror = question(Category.GENRE_HORROR, 1980, null);
-        assertTrue(Category.HORROR.matches(horror));
-        assertFalse(Category.DRAMA.matches(horror));
+    public void onlyGeneralListsAllQuizzesAndCannotBeAssigned() {
+        for (Category category : Category.ALL) {
+            assertEquals(category == Category.GENERAL, category.isAll());
+            assertEquals(category != Category.GENERAL, Category.isAssignable(category.getId()));
+        }
+        assertFalse(Category.isAssignable("western"));
+        assertFalse(Category.isAssignable(null));
     }
 
     @Test
-    public void decadeBoundariesAreInclusive() {
-        assertTrue(Category.EIGHTIES.matches(question(Category.GENRE_SCIFI, 1980, null)));
-        assertTrue(Category.EIGHTIES.matches(question(Category.GENRE_SCIFI, 1989, null)));
-        assertFalse(Category.EIGHTIES.matches(question(Category.GENRE_SCIFI, 1990, null)));
-        assertTrue(Category.TWENTY_TENS_PLUS.matches(question(Category.GENRE_SCIFI, 2024, null)));
-        assertFalse(Category.NINETIES.matches(question(Category.GENRE_SCIFI, 1977, null)));
-    }
-
-    @Test
-    public void actorsCategoryNeedsAnActor() {
-        assertTrue(Category.ACTORS.matches(question(Category.GENRE_ACTION, 1988, "Bruce Willis")));
-        assertFalse(Category.ACTORS.matches(question(Category.GENRE_ACTION, 1988, null)));
-        assertFalse(Category.ACTORS.matches(question(Category.GENRE_ACTION, 1988, "")));
+    public void iconForUsesTheFirstCategoryInScreenOrder() {
+        assertEquals(Category.COMEDY.getIcon(),
+                Category.iconFor(Arrays.asList("decades", "comedy")));
+        assertEquals(Category.GENERAL.getIcon(), Category.iconFor(Collections.emptyList()));
+        assertEquals(Category.GENERAL.getIcon(),
+                Category.iconFor(Collections.singletonList("western")));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void questionNeedsExactlyFourOptions() {
-        Question.of("?", Arrays.asList("A", "B", "C"), 0, Category.GENRE_DRAMA, 2000, null,
+        Question.of("drama-mix-1", 0, "?", Arrays.asList("A", "B", "C"), 0,
+                Question.DIFFICULTY_EASY, Question.SOURCE_ORIGINAL);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void questionNeedsAValidCorrectIndex() {
+        Question.of("drama-mix-1", 0, "?", Arrays.asList("A", "B", "C", "D"), 4,
                 Question.DIFFICULTY_EASY, Question.SOURCE_ORIGINAL);
     }
 }
