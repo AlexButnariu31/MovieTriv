@@ -82,10 +82,12 @@ public class ResultViewModel extends AndroidViewModel {
             }
 
             @Override
-            public void onLeaderboardUpdateFailed() {
+            public void onLeaderboardUpdateFailed(boolean offline) {
                 // doar un record schimbă clasamentul; o partidă mai slabă nu are ce trimite
                 if (Boolean.TRUE.equals(state.get(KEY_NEW_RECORD))) {
-                    message.setValue(new Event<>(R.string.result_leaderboard_offline));
+                    message.setValue(new Event<>(offline
+                            ? R.string.result_leaderboard_offline
+                            : R.string.result_leaderboard_refused));
                 }
             }
         });
