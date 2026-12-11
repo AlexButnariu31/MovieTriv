@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ecranul de joc, în peisaj: în stânga progresul, temporizatorul și întrebarea, în dreapta
-     cele 4 variante. ID-urile sunt aceleași ca în layout/activity_quiz.xml (portret). -->
+<!-- Ecranul de joc, în peisaj: în stânga progresul, temporizatorul circular și întrebarea, în
+     dreapta cele 4 variante. ID-urile sunt aceleași ca în layout/activity_quiz.xml (portret). -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -49,7 +49,7 @@
             app:layout_constraintStart_toEndOf="@id/button_close"
             app:layout_constraintTop_toTopOf="@id/button_close"
             app:layout_constraintVertical_chainStyle="packed"
-            tools:text="🎭 Dramă" />
+            tools:text="Replici de comedie" />
 
         <TextView
             android:id="@+id/text_progress"
@@ -60,7 +60,7 @@
             app:layout_constraintEnd_toEndOf="@id/text_category"
             app:layout_constraintStart_toStartOf="@id/text_category"
             app:layout_constraintTop_toBottomOf="@id/text_category"
-            tools:text="Întrebarea 3/20" />
+            tools:text="Întrebarea 3/10" />
 
         <TextView
             android:id="@+id/text_score"
@@ -74,43 +74,42 @@
             app:layout_constraintTop_toTopOf="@id/button_close"
             tools:text="Scor: 420" />
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
+        <!-- temporizatorul: un cerc care se golește, cu secundele rămase în mijloc -->
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress_timer"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/spacing_small"
+            android:layout_marginTop="@dimen/spacing_small"
             android:contentDescription="@string/quiz_time_left_description"
             android:max="1000"
-            app:layout_constraintBottom_toBottomOf="@id/text_timer"
-            app:layout_constraintEnd_toStartOf="@id/text_timer"
+            app:indicatorSize="@dimen/timer_size"
+            app:layout_constraintEnd_toEndOf="@id/guideline_middle"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/text_timer"
-            app:trackCornerRadius="4dp"
-            app:trackThickness="8dp"
+            app:layout_constraintTop_toBottomOf="@id/button_close"
+            app:trackCornerRadius="@dimen/timer_track_thickness"
+            app:trackThickness="@dimen/timer_track_thickness"
             tools:progress="600" />
 
         <TextView
             android:id="@+id/text_timer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/spacing_medium"
-            android:gravity="end"
-            android:minEms="2"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            app:layout_constraintEnd_toStartOf="@id/guideline_middle"
-            app:layout_constraintTop_toBottomOf="@id/button_close"
+            app:layout_constraintBottom_toBottomOf="@id/progress_timer"
+            app:layout_constraintEnd_toEndOf="@id/progress_timer"
+            app:layout_constraintStart_toStartOf="@id/progress_timer"
+            app:layout_constraintTop_toTopOf="@id/progress_timer"
             tools:text="9 s" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_question"
-            style="?attr/materialCardViewFilledStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
             android:layout_marginEnd="@dimen/spacing_medium"
             app:layout_constraintEnd_toStartOf="@id/guideline_middle"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_timer">
+            app:layout_constraintTop_toBottomOf="@id/progress_timer">
 
             <TextView
                 android:id="@+id/text_question"
@@ -138,6 +137,22 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/card_question"
             tools:text="Corect! +142 puncte" />
+
+        <!-- apare în locul mesajului de mai sus, cât întrebarea este activă (vezi QuizActivity) -->
+        <TextView
+            android:id="@+id/text_skip_hint"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_medium"
+            android:gravity="center"
+            android:text="@string/quiz_skip_hint"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="invisible"
+            app:layout_constraintEnd_toStartOf="@id/guideline_middle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/text_feedback"
+            tools:visibility="visible" />
 
         <!-- coloana din dreapta: variantele, centrate pe verticală -->
 
