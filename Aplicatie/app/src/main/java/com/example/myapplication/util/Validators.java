@@ -98,24 +98,48 @@ public final class Validators {
     }
 
     /**
-     * Numele afișat pentru un cont fără profil în Firestore: numele din Firebase Auth dacă este
-     * valid, altfel partea din email dinaintea lui „@”, curățată de caracterele nepermise și
-     * tăiată la {@link #MAX_NAME_LENGTH}; dacă nici aceasta nu ajunge, {@link #FALLBACK_NAME}.
+     * Numele afișat pentru un cont fără profil în Firestore: numele din Firebase Auth (la
+     * conectarea cu Google, numele contului Google) sau, dacă lipsește, partea din email
+     * dinaintea lui „@”. Caracterele nepermise se elimină, iar numele se scurtează la
+     * {@link #MAX_NAME_LENGTH}; dacă niciunul nu ajunge, {@link #FALLBACK_NAME}.
      */
     @NonNull
     public static String defaultDisplayName(@Nullable String authName, @Nullable String email) {
-        if (validateDisplayName(authName) == VALID) {
-            return authName.trim();
+        String name = toDisplayName(authName);
+        if (validateDisplayName(name) == VALID) {
+            return name;
         }
         String prefix = email == null ? "" : email;
         int at = prefix.indexOf('@');
         if (at >= 0) {
             prefix = prefix.substring(0, at);
         }
-        prefix = NOT_NAME_CHARACTER.matcher(prefix).replaceAll("").trim();
-        if (prefix.length() > MAX_NAME_LENGTH) {
-            prefix = prefix.substring(0, MAX_NAME_LENGTH).trim();
-        }
+        prefix = toDisplayName(prefix);
         return validateDisplayName(prefix) == VALID ? prefix : FALLBACK_NAME;
+    }
+
+    /** Prima literă (sau cifră) a numelui, cu majusculă, pentru cercul din bara de sus. */
+    @NonNull
+    public static String initialOf(@NonNull String name) {
+        int index = 0;
+        while (index < name.length()) {
+            int character = name.codePointAt(index);
+            if (Character.isLetterOrDigit(character)) {
+                return new String(Character.toChars(Character.toUpperCase(character)));
+            }
+            index += Character.charCount(character);
+        }
+        return "?";
+    }
+
+    /** Elimină caracterele nepermise și scurtează textul, dacă se poate între două cuvinte. */
+    @NonNull
+    private static String toDisplayName(@Nullable String text) {
+        String name = text == null ? "" : NOT_NAME_CHARACTER.matcher(text).replaceAll("").trim();
+        if (name.length() <= MAX_NAME_LENGTH) {
+            return name;
+        }
+        int space = name.lastIndexOf(' ', MAX_NAME_LENGTH);
+        return name.substring(0, space >= MIN_NAME_LENGTH ? space : MAX_NAME_LENGTH).trim();
     }
 }

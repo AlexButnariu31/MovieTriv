@@ -57,6 +57,30 @@ public class ValidatorsTest {
         assertEquals(Validators.FALLBACK_NAME, Validators.defaultDisplayName(null, null));
     }
 
+    /** Numele unui cont Google poate fi mai lung sau poate conține alte caractere. */
+    @Test
+    public void googleNameIsAdaptedInsteadOfUsingTheEmail() {
+        assertEquals("Maria Alexandra", Validators.defaultDisplayName(
+                "Maria Alexandra Constantinescu", "secret@example.com"));
+        assertEquals("ADouaPersoanaCuNumeL", Validators.defaultDisplayName(
+                "ADouaPersoanaCuNumeLung", "secret@example.com"));
+        assertEquals("Ana OBrien", Validators.defaultDisplayName(
+                "Ana O'Brien", "secret@example.com"));
+        assertEquals("Abcdefghij Klmnopqrs", Validators.defaultDisplayName(
+                "Abcdefghij Klmnopqrs Tuv", "secret@example.com"));
+        // doar simboluri: rămâne emailul
+        assertEquals("ana.pop", Validators.defaultDisplayName("***", "ana.pop@example.com"));
+    }
+
+    @Test
+    public void initialIsTheFirstLetterOrDigitInUppercase() {
+        assertEquals("G", Validators.initialOf("grimm"));
+        assertEquals("Ș", Validators.initialOf("ștefan"));
+        assertEquals("A", Validators.initialOf("._ana"));
+        assertEquals("7", Validators.initialOf("7samurai"));
+        assertEquals("?", Validators.initialOf("..."));
+    }
+
     @Test
     public void confirmationMustMatchPassword() {
         assertEquals(R.string.error_password_confirmation_required,

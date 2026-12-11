@@ -1,6 +1,8 @@
 package com.example.myapplication.ui.auth;
 
+import android.app.Activity;
 import android.app.Application;
+import android.os.CancellationSignal;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -11,6 +13,7 @@ import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
 import com.example.myapplication.data.repository.AuthRepository;
 import com.example.myapplication.util.Event;
+import com.example.myapplication.util.GoogleSignIn;
 
 /**
  * Starea ecranelor de autentificare și înregistrare. Supraviețuiește rotirii ecranului, deci o
@@ -19,6 +22,9 @@ import com.example.myapplication.util.Event;
 public class AuthViewModel extends AndroidViewModel {
 
     private final AuthRepository repository;
+    private final GoogleSignIn googleSignIn;
+    /** Închide fereastra Google dacă ecranul dispare definitiv. */
+    private final CancellationSignal googleCancellation = new CancellationSignal();
 
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     /** Mesaj de afișat o singură dată (eroare sau confirmare), ca ID din strings.xml. */
@@ -28,7 +34,9 @@ public class AuthViewModel extends AndroidViewModel {
 
     public AuthViewModel(@NonNull Application application) {
         super(application);
-        repository = MovieTriviaApp.from(application).getAuthRepository();
+        MovieTriviaApp app = MovieTriviaApp.from(application);
+        repository = app.getAuthRepository();
+        googleSignIn = app.getGoogleSignIn();
     }
 
     public LiveData<Boolean> getLoading() {
@@ -65,6 +73,38 @@ public class AuthViewModel extends AndroidViewModel {
         if (start()) {
             repository.register(displayName, email, password, signInCallback());
         }
+    }
+
+    /**
+     * Conectarea cu Google: întâi utilizatorul alege contul, apoi Firebase verifică tokenul.
+     * Activity-ul este folosit doar ca să se deschidă fereastra; rezultatul vine aici, deci nu se
+     * pierde la rotire.
+     */
+    public void signInWithGoogle(@NonNull Activity activity) {
+        if (!start()) {
+            return;
+        }
+        googleSignIn.requestIdToken(activity, googleCancellation, new GoogleSignIn.Callback() {
+            @Override
+            public void onToken(@NonNull String idToken) {
+                repository.signInWithGoogle(idToken, signInCallback());
+            }
+
+            @Override
+            public void onCancelled() {
+                loading.setValue(false);
+            }
+
+            @Override
+            public void onError(int errorMessage) {
+                finishWithError(errorMessage);
+            }
+        });
+    }
+
+    @Override
+    protected void onCleared() {
+        googleCancellation.cancel();
     }
 
     public void sendPasswordReset(@NonNull String email) {

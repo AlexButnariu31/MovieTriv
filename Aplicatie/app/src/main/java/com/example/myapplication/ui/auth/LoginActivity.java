@@ -18,8 +18,8 @@ import com.example.myapplication.util.WindowInsetsHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Ecranul de pornire: autentificare cu email și parolă, resetarea parolei și trecerea la
- * crearea unui cont. Dacă există deja o sesiune Firebase, deschide direct ecranul principal
+ * Ecranul de pornire: autentificare cu email și parolă sau cu Google, resetarea parolei și
+ * trecerea la crearea unui cont. Dacă există deja o sesiune Firebase, deschide direct ecranul principal
  * (taskul 14).
  */
 public class LoginActivity extends AppCompatActivity {
@@ -68,6 +68,7 @@ public class LoginActivity extends AppCompatActivity {
         binding.buttonLogin.setOnClickListener(view -> submitLogin());
         binding.buttonForgotPassword.setOnClickListener(view -> submitPasswordReset());
         binding.buttonRegister.setOnClickListener(view -> openRegister());
+        binding.buttonGoogle.setOnClickListener(view -> submitGoogle());
 
         viewModel.getLoading().observe(this, this::showLoading);
         viewModel.getMessage().observe(this, event -> {
@@ -88,6 +89,11 @@ public class LoginActivity extends AppCompatActivity {
             WindowInsetsHelper.hideKeyboard(this);
             viewModel.signIn(email.getText(), password.getText());
         }
+    }
+
+    private void submitGoogle() {
+        WindowInsetsHelper.hideKeyboard(this);
+        viewModel.signInWithGoogle(this);
     }
 
     /** Pentru resetare este nevoie doar de email. */
@@ -116,5 +122,6 @@ public class LoginActivity extends AppCompatActivity {
         binding.buttonLogin.setEnabled(!busy);
         binding.buttonForgotPassword.setEnabled(!busy);
         binding.buttonRegister.setEnabled(!busy);
+        binding.buttonGoogle.setEnabled(!busy);
     }
 }
