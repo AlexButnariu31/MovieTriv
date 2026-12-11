@@ -29,20 +29,22 @@ import com.example.myapplication.ui.auth.LoginActivity;
 import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
 import com.example.myapplication.ui.quizlist.QuizListActivity;
 import com.example.myapplication.ui.profile.ProfileActivity;
+import com.example.myapplication.ui.search.SearchActivity;
 import com.example.myapplication.ui.settings.SettingsActivity;
 import com.example.myapplication.util.Validators;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseUser;
 
 /**
- * Ecranul principal (etapa 5): mesajul de bun venit, grila de categorii (împărțită în „Genuri”
- * și „Colecții”) și meniurile.
+ * Ecranul principal: mesajul de bun venit, cardul „Statistici”, grila de categorii (împărțită
+ * în „Genuri” și „Colecții”) și meniurile.
  *
  * <ul>
- *   <li>click pe card → {@link QuizListActivity}, lista de quiz-uri a categoriei;</li>
- *   <li>Options Menu (res/menu/main_menu.xml): Clasament, Profil, Setări, Despre, Deconectare;
- *   primele trei deschid {@link LeaderboardActivity}, {@link ProfileActivity} și
- *   {@link SettingsActivity}.</li>
+ *   <li>click pe un card de categorie → {@link QuizListActivity}, lista ei de quiz-uri;</li>
+ *   <li>„Vezi statisticile” → {@link LeaderboardActivity}, ecranul Statistici;</li>
+ *   <li>cercul cu inițiala jucătorului, din bara de sus → {@link ProfileActivity};</li>
+ *   <li>lupa din bara de sus → {@link SearchActivity}, căutarea quiz-urilor;</li>
+ *   <li>meniul ⋮ (res/menu/main_menu.xml): Profil, Setări, Despre, Deconectare.</li>
  * </ul>
  */
 public class MainActivity extends AppCompatActivity implements CategoryAdapter.Listener {
@@ -73,32 +75,34 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
         setContentView(binding.getRoot());
         applyWindowInsets();
         setSupportActionBar(binding.toolbar);
+        binding.buttonProfile.setOnClickListener(v -> ProfileActivity.start(this));
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
         CategoryAdapter adapter = new CategoryAdapter(this);
         int columns = getResources().getInteger(R.integer.category_columns);
         GridLayoutManager layoutManager = new GridLayoutManager(this, columns);
-        // titlurile de grup („Genuri”, „Colecții”) ocupă un rând întreg
+        // cardul „Statistici” și titlurile de grup („Genuri”, „Colecții”) ocupă un rând întreg
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
-                return adapter.isHeader(position) ? columns : 1;
+                return adapter.isFullWidth(position) ? columns : 1;
             }
         });
         binding.recyclerCategories.setLayoutManager(layoutManager);
         binding.recyclerCategories.setAdapter(adapter);
-        viewModel.getCategories().observe(this, adapter::submitList);
+        viewModel.getItems().observe(this, adapter::submitList);
     }
 
-    /** Salutul se reface la revenire, ca să apară numele nou după schimbarea lui din profil. */
+    /** Salutul și inițiala se refac la revenire, ca să apară numele nou după schimbarea lui din profil. */
     @Override
     protected void onResume() {
         super.onResume();
         FirebaseUser user = authRepository.getCurrentUser();
         if (binding != null && user != null) {
-            binding.textWelcome.setText(getString(R.string.welcome,
-                    Validators.defaultDisplayName(user.getDisplayName(), user.getEmail())));
+            String name = Validators.defaultDisplayName(user.getDisplayName(), user.getEmail());
+            binding.textWelcome.setText(getString(R.string.welcome, name));
+            binding.buttonProfile.setText(Validators.initialOf(name));
         }
     }
 
@@ -129,6 +133,11 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
         QuizListActivity.start(this, category.getId());
     }
 
+    @Override
+    public void onStatsClick() {
+        LeaderboardActivity.start(this, null);
+    }
+
     // ---- Options Menu ----
 
     @Override
@@ -140,8 +149,8 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.action_leaderboard) {
-            LeaderboardActivity.start(this, null);
+        if (id == R.id.action_search) {
+            SearchActivity.start(this, null);
             return true;
         } else if (id == R.id.action_profile) {
             ProfileActivity.start(this);

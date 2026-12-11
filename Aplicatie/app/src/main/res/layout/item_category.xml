@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un card din grila de categorii: iconiță, titlu, câte quiz-uri are categoria (și câte ai
-     jucat) și descrierea ei. Click deschide lista de quiz-uri a categoriei. -->
+<!-- Un card din grila de categorii: emoji-ul pe un cerc în culoarea categoriei, titlul, „8
+     quiz-uri”, „3 jucate” și descrierea. Click deschide lista de quiz-uri a categoriei. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    style="?attr/materialCardViewFilledStyle"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/grid_item_margin"
@@ -17,11 +16,11 @@
         android:padding="@dimen/spacing_medium">
 
         <TextView
-            android:id="@+id/text_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:importantForAccessibility="no"
-            android:textSize="@dimen/category_icon_size"
+            android:id="@+id/text_emoji"
+            style="@style/Widget.MovieTrivia.CategoryEmoji"
+            android:layout_width="@dimen/category_icon_circle"
+            android:layout_height="@dimen/category_icon_circle"
+            tools:backgroundTint="@color/category_drama"
             tools:text="🎭" />
 
         <TextView
@@ -38,9 +37,17 @@
             android:id="@+id/text_quiz_count"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
             android:textColor="?attr/colorSecondary"
-            tools:text="21 de quiz-uri · 3 jucate" />
+            tools:text="21 de quiz-uri" />
+
+        <TextView
+            android:id="@+id/text_played_count"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="3 jucate" />
 
         <!-- 2 rânduri rezervate, ca toate cardurile dintr-un rând să aibă aceeași înălțime -->
         <TextView
