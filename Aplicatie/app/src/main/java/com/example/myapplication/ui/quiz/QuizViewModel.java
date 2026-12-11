@@ -25,12 +25,13 @@ import java.util.Random;
 /**
  * Logica unei partide (taskul 27): încarcă cele 10 întrebări ale quiz-ului, mereu în aceeași
  * ordine (doar variantele de răspuns se amestecă), ține scorul și temporizatorul, primește
- * răspunsurile și trece la întrebarea următoare.
+ * răspunsurile și trece la întrebarea următoare. O dată pe partidă, jucătorul poate sări peste o
+ * întrebare ({@link #skip()}).
  *
  * <p>Temporizatorul (CountDownTimer) și pauza de 1,5 s de după răspuns stau aici, nu în
  * Activity: ViewModel-ul supraviețuiește rotirii ecranului, deci jocul nu se resetează.
  * Jocul se oprește cât ecranul nu este vizibil (aplicația în fundal), cât fereastra nu are
- * focusul (ecranul Recents, bara de notificări) și cât este deschis dialogul „Părăsiți jocul?”,
+ * focusul (ecranul Recents, bara de notificări) și cât este deschis dialogul „Părăsești jocul?”,
  * apoi continuă de unde a rămas.</p>
  */
 public class QuizViewModel extends AndroidViewModel {
@@ -55,6 +56,8 @@ public class QuizViewModel extends AndroidViewModel {
     private int index;
     private int score;
     private int correctCount;
+    /** Săritura peste o întrebare a fost folosită în partida aceasta. */
+    private boolean skipUsed;
 
     private boolean started;
     private boolean cleared;
@@ -151,7 +154,29 @@ public class QuizViewModel extends AndroidViewModel {
         if (correct) {
             correctCount++;
         }
-        reveal(optionIndex, false, points, correct);
+        reveal(optionIndex, false, points, false);
+        answerFeedback.setValue(new Event<>(correct));
+    }
+
+    /**
+     * Sare peste întrebarea curentă (taskul 45), o singură dată pe partidă: 0 puncte, dar nu se
+     * numără ca greșită. Nu are efect după alegerea unui răspuns sau cât jocul este pe pauză.
+     *
+     * @return dacă întrebarea a fost sărită
+     */
+    public boolean skip() {
+        QuizState current = state.getValue();
+        if (skipUsed || current == null || current.isRevealed() || paused || over) {
+            return false;
+        }
+        stopTimer();
+        skipUsed = true;
+        reveal(QuizState.NO_SELECTION, false, 0, true);
+        return true;
+    }
+
+    public boolean isSkipUsed() {
+        return skipUsed;
     }
 
     /** Activity-ul a trecut în fundal ({@code onStop}) sau a revenit ({@code onStart}). */
@@ -170,7 +195,7 @@ public class QuizViewModel extends AndroidViewModel {
         updatePaused();
     }
 
-    /** Dialogul „Părăsiți jocul?” oprește temporizatorul cât este deschis. */
+    /** Dialogul „Părăsești jocul?” oprește temporizatorul cât este deschis. */
     public void setExitDialogShown(boolean shown) {
         exitDialogShown = shown;
         updatePaused();
@@ -191,7 +216,7 @@ public class QuizViewModel extends AndroidViewModel {
         index = newIndex;
         remainingMs = timePerQuestionMs;
         state.setValue(new QuizState(questions.get(index), index, questions.size(), score,
-                correctCount, QuizState.NO_SELECTION, false, false, 0));
+                correctCount, QuizState.NO_SELECTION, false, false, 0, false, !skipUsed));
         timeLeftMs.setValue(remainingMs);
         if (!paused) {
             startTimer();
@@ -206,12 +231,12 @@ public class QuizViewModel extends AndroidViewModel {
         remainingMs = 0;
         timeLeftMs.setValue(0L);
         reveal(QuizState.NO_SELECTION, true, 0, false);
+        answerFeedback.setValue(new Event<>(false));
     }
 
-    private void reveal(int selectedIndex, boolean timedOut, int points, boolean correct) {
+    private void reveal(int selectedIndex, boolean timedOut, int points, boolean skipped) {
         state.setValue(new QuizState(questions.get(index), index, questions.size(), score,
-                correctCount, selectedIndex, true, timedOut, points));
-        answerFeedback.setValue(new Event<>(correct));
+                correctCount, selectedIndex, true, timedOut, points, skipped, !skipUsed));
         advancePending = true;
         if (!paused) {
             handler.postDelayed(advance, REVEAL_DELAY_MS);
@@ -225,7 +250,7 @@ public class QuizViewModel extends AndroidViewModel {
         } else {
             over = true;
             finished.setValue(new Event<>(new QuizResult(quizId, questions.size(),
-                    correctCount, score)));
+                    correctCount, score, skipUsed ? 1 : 0)));
         }
     }
 
