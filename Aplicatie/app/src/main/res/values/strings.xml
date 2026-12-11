@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ro">
     <string name="app_name">Movie Trivia</string>
 
     <string name="loading">Se încarcă…</string>
@@ -16,7 +16,7 @@
     <!-- Despre (atribuirea cerută de licența CC BY-SA 4.0 pentru întrebările din Open Trivia Database) -->
     <string name="action_about">Despre</string>
     <string name="about_title">Despre Movie Trivia</string>
-    <string name="about_message">Movie Trivia este un quiz despre filme, cu întrebări din 10 categorii.\n\nÎntrebările originale au fost scrise special pentru această aplicație.\n\nUnele întrebări provin din Open Trivia Database (https://opentdb.com) și sunt folosite sub licența CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Au fost traduse în română și adaptate, iar întrebările adaptate rămân sub aceeași licență.</string>
+    <string name="about_message">Movie Trivia este un joc de quiz-uri despre filme: fiecare quiz are 10 întrebări, iar quiz-urile sunt grupate în 11 categorii.\n\nÎntrebările originale au fost scrise special pentru această aplicație.\n\nUnele întrebări provin din Open Trivia Database (https://opentdb.com) și sunt folosite sub licența CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Au fost traduse în română și adaptate, iar întrebările adaptate rămân sub aceeași licență.</string>
 
     <!-- Înregistrare (RegisterActivity) -->
     <string name="register_title">Cont nou</string>
@@ -53,40 +53,54 @@
     <string name="category_action">Acțiune</string>
     <string name="category_action_description">Explozii, urmăriri și eroi de neoprit.</string>
     <string name="category_comedy">Comedie</string>
-    <string name="category_comedy_description">Comedii celebre, replici amuzante și actorii care te fac să râzi.</string>
+    <string name="category_comedy_description">Comedii celebre și replici amuzante.</string>
     <string name="category_horror">Horror</string>
     <string name="category_horror_description">Monștri, fantome și maeștrii suspansului.</string>
     <string name="category_scifi">SF</string>
     <string name="category_scifi_description">Nave spațiale, roboți și călătorii în timp.</string>
     <string name="category_drama">Dramă</string>
-    <string name="category_drama_description">Povești puternice, roluri memorabile și filme de Oscar.</string>
-    <string name="category_80s">Anii ’80</string>
-    <string name="category_80s_description">Filmele care au definit anii 1980–1989.</string>
-    <string name="category_90s">Anii ’90</string>
-    <string name="category_90s_description">Clasicele anilor 1990–1999.</string>
-    <string name="category_2000s">Anii 2000</string>
-    <string name="category_2000s_description">Filme apărute între 2000 și 2009.</string>
-    <string name="category_2010s">Anii 2010+</string>
-    <string name="category_2010s_description">Filme apărute din 2010 până astăzi.</string>
-    <string name="category_actors">Actori celebri</string>
+    <string name="category_drama_description">Povești puternice și roluri memorabile.</string>
+    <string name="category_adventure">Aventură</string>
+    <string name="category_adventure_description">Comori, expediții și lumi fantastice.</string>
+    <string name="category_general">General</string>
+    <string name="category_general_description">Toate quiz-urile, din toate categoriile.</string>
+    <string name="category_actors">Actori</string>
     <string name="category_actors_description">Actori, actrițe și rolurile care i-au făcut celebri.</string>
+    <string name="category_oscar">Oscar</string>
+    <string name="category_oscar_description">Filme, roluri și momente premiate cu Oscar.</string>
+    <string name="category_disney">Disney</string>
+    <string name="category_disney_description">Clasicele Disney, Pixar și personajele lor.</string>
+    <string name="category_decades">Decenii</string>
+    <string name="category_decades_description">Filmele care au definit fiecare deceniu.</string>
+    <string name="category_group_genres">Genuri</string>
+    <string name="category_group_collections">Colecții</string>
 
     <!-- Ecranul principal (ui.main.MainActivity) -->
     <string name="welcome">Bun venit, %1$s!</string>
-    <string name="main_subtitle">Alege o categorie și testează-ți cunoștințele despre filme.</string>
-    <string name="filter_label">Filtrează categoriile</string>
-    <string name="filter_all">Toate</string>
-    <string name="filter_genre">Gen</string>
-    <string name="filter_decade">Decenii</string>
-    <string name="filter_actors">Actori</string>
+    <string name="main_subtitle">Alege o categorie, apoi un quiz, și testează-ți cunoștințele despre filme.</string>
+    <plurals name="quiz_count">
+        <item quantity="one">%d quiz</item>
+        <item quantity="few">%d quiz-uri</item>
+        <item quantity="other">%d de quiz-uri</item>
+    </plurals>
+    <plurals name="quiz_played_count">
+        <item quantity="one">%d jucat</item>
+        <item quantity="few">%d jucate</item>
+        <item quantity="other">%d jucate</item>
+    </plurals>
+    <string name="category_quiz_progress">%1$s · %2$s</string>
     <plurals name="question_count">
         <item quantity="one">%d întrebare</item>
         <item quantity="few">%d întrebări</item>
         <item quantity="other">%d de întrebări</item>
     </plurals>
-    <string name="category_best_average">Record: %1$.1f / întrebare</string>
-    <string name="category_not_played">Încă nejucată</string>
-    <string name="not_enough_questions">Categoria are prea puține întrebări pentru un quiz (minimum %1$d).</string>
+
+    <!-- Lista de quiz-uri a unei categorii (ui.quizlist.QuizListActivity) -->
+    <string name="quiz_list_empty">Nu există încă quiz-uri în această categorie.</string>
+    <string name="quiz_info">%1$s · %2$s</string>
+    <string name="list_separator" translatable="false">" · "</string>
+    <string name="quiz_not_played">Nejucat</string>
+    <string name="quiz_record_badge">Record\n%1$.1f</string>
 
     <!-- Options Menu (res/menu/main_menu.xml) -->
     <string name="action_leaderboard">Clasament</string>
@@ -97,33 +111,33 @@
     <string name="action_cancel">Anulează</string>
     <string name="action_close">Închide</string>
 
-    <!-- Meniul contextual al unei categorii (res/menu/menu_category.xml) -->
+    <!-- Meniul contextual al unui quiz (res/menu/menu_quiz.xml) -->
     <string name="action_details">Detalii</string>
     <string name="action_play">Joacă</string>
+    <string name="action_quiz_leaderboard">Clasamentul quiz-ului</string>
     <string name="action_reset_history">Resetează istoricul local</string>
     <string name="details_title">%1$s %2$s</string>
-    <string name="details_message">%1$s\n\nÎntrebări disponibile: %2$s\nRecordul tău: %3$s</string>
+    <string name="details_message">%1$s\n\n%2$s\n%3$s\nRecordul tău: %4$s</string>
     <string name="details_best_value">%1$.1f puncte / întrebare</string>
-    <string name="details_best_none">încă nu ai jucat această categorie</string>
+    <string name="details_best_none">încă nu ai jucat acest quiz</string>
     <string name="reset_confirm_title">Resetezi istoricul?</string>
-    <string name="reset_confirm_message">Se vor șterge partidele tale salvate pe acest telefon din categoria „%1$s”. Clasamentul online nu este afectat.</string>
+    <string name="reset_confirm_message">Se vor șterge partidele tale salvate pe acest telefon din quiz-ul „%1$s”. Clasamentul online nu este afectat.</string>
     <string name="action_reset">Resetează</string>
-    <string name="history_empty">Nu ai partide salvate în categoria „%1$s”.</string>
+    <string name="history_empty">Nu ai partide salvate în quiz-ul „%1$s”.</string>
     <plurals name="history_deleted">
         <item quantity="one">A fost ștearsă %1$d partidă din „%2$s”.</item>
         <item quantity="few">Au fost șterse %1$d partide din „%2$s”.</item>
         <item quantity="other">Au fost șterse %1$d de partide din „%2$s”.</item>
     </plurals>
 
-    <!-- BottomSheet-ul de start (ui.main.StartQuizBottomSheet) -->
-    <string name="start_available">Întrebări disponibile: %1$d</string>
+    <!-- BottomSheet-ul de start (ui.quizlist.StartQuizBottomSheet) -->
     <plurals name="start_time_per_question">
-        <item quantity="one">Timp pe întrebare: %1$d secundă (%2$s)</item>
-        <item quantity="few">Timp pe întrebare: %1$d secunde (%2$s)</item>
-        <item quantity="other">Timp pe întrebare: %1$d de secunde (%2$s)</item>
+        <item quantity="one">Timp pe întrebare: %1$d secundă</item>
+        <item quantity="few">Timp pe întrebare: %1$d secunde</item>
+        <item quantity="other">Timp pe întrebare: %1$d de secunde</item>
     </plurals>
-    <string name="start_question_count">Număr de întrebări: %1$d</string>
-    <string name="start_question_count_label">Număr de întrebări</string>
+    <string name="start_record">Recordul tău: %1$.1f puncte / întrebare</string>
+    <string name="start_record_none">Încă nu ai jucat acest quiz.</string>
     <string name="action_start">Începe</string>
     <string name="difficulty_easy">Ușor</string>
     <string name="difficulty_medium">Mediu</string>
@@ -156,7 +170,7 @@
     <string name="result_headline_great">Foarte bine! 🎬</string>
     <string name="result_headline_good">Bine jucat! 🍿</string>
     <string name="result_headline_low">Mai încearcă! 🎞️</string>
-    <string name="result_category">Categoria: %1$s</string>
+    <string name="result_quiz">Quiz: %1$s</string>
     <string name="result_score_label">Scor final</string>
     <plurals name="result_max_score">
         <item quantity="one">din %1$s punct posibil</item>
@@ -166,18 +180,19 @@
     <string name="result_correct" tools:ignore="PluralsCandidate">Răspunsuri corecte: %1$d din %2$d</string>
     <string name="result_average">Punctaj mediu: %1$.1f puncte / întrebare</string>
     <string name="action_play_again">Joacă din nou</string>
+    <string name="action_other_quizzes">Alte quiz-uri</string>
     <string name="action_main_menu">Meniu principal</string>
     <string name="action_view_leaderboard">Vezi clasamentul</string>
     <string name="result_new_record">🏅 Record nou!</string>
-    <string name="result_new_record_detail">Cel mai bun punctaj mediu al tău în această categorie.</string>
+    <string name="result_new_record_detail">Cel mai bun punctaj al tău în acest quiz.</string>
     <string name="result_leaderboard_offline">Fără internet: partida este salvată pe telefon, iar recordul va fi trimis în clasament când revine conexiunea.</string>
 
     <!-- Clasamentul (ui.leaderboard.LeaderboardActivity) -->
     <string name="leaderboard_title">Clasament</string>
     <string name="leaderboard_filter_label">Alege clasamentul</string>
     <string name="leaderboard_global">🌍 Global</string>
-    <string name="leaderboard_description_global">Scorul total din toate partidele jucate.</string>
-    <string name="leaderboard_description_category">Cel mai bun punctaj mediu pe întrebare. La egalitate câștigă quiz-ul cu mai multe întrebări.</string>
+    <string name="leaderboard_description_global">Suma recordurilor din toate quiz-urile: scorul total crește doar când îți depășești un record.</string>
+    <string name="leaderboard_description_quiz">Cel mai bun punctaj mediu pe întrebare obținut în acest quiz.</string>
     <string name="leaderboard_offline">Date offline: se afișează ultimul clasament salvat pe telefon.</string>
     <string name="leaderboard_empty">Încă nu există scoruri aici. Joacă o partidă și ocupă primul loc!</string>
     <string name="leaderboard_offline_empty">Nu există date salvate pentru acest clasament. Conectează-te la internet și încearcă din nou.</string>
@@ -192,7 +207,7 @@
         <item quantity="few">%d partide</item>
         <item quantity="other">%d de partide</item>
     </plurals>
-    <plurals name="leaderboard_category_detail">
+    <plurals name="leaderboard_quiz_detail">
         <item quantity="one">Scor %1$s · %2$d întrebare</item>
         <item quantity="few">Scor %1$s · %2$d întrebări</item>
         <item quantity="other">Scor %1$s · %2$d de întrebări</item>
