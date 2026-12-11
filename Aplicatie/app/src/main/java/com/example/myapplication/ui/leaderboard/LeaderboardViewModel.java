@@ -13,7 +13,9 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.myapplication.MovieTriviaApp;
 import com.example.myapplication.R;
 import com.example.myapplication.data.repository.LeaderboardRepository;
+import com.example.myapplication.data.repository.QuizRepository;
 import com.example.myapplication.model.LeaderboardEntry;
+import com.example.myapplication.model.QuizWithCategories;
 import com.example.myapplication.model.UserProfile;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestoreException;
@@ -24,7 +26,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Starea ecranului de clasament (taskurile 36–38): clasamentul ales (global sau o categorie),
+ * Starea ecranului de clasament (taskurile 36–38): clasamentul ales (global sau un quiz),
  * rândurile, încărcarea, datele offline și erorile. Supraviețuiește rotirii, deci clasamentul
  * nu se descarcă din nou.
  */
@@ -53,13 +55,14 @@ public class LeaderboardViewModel extends AndroidViewModel {
     }
 
     private final LeaderboardRepository repository;
+    private final QuizRepository quizRepository;
     private final String currentUid;
     private final MutableLiveData<UiState> state = new MutableLiveData<>(
             new UiState(true, Collections.emptyList(), false, 0));
 
-    /** Categoria aleasă sau {@code null} pentru clasamentul global. */
+    /** Quiz-ul ales sau {@code null} pentru clasamentul global. */
     @Nullable
-    private String categoryId;
+    private String quizId;
     private boolean initialized;
     /** Crește la fiecare cerere, ca un răspuns întârziat pentru alt clasament să fie ignorat. */
     private int requestId;
@@ -68,6 +71,7 @@ public class LeaderboardViewModel extends AndroidViewModel {
         super(application);
         MovieTriviaApp app = MovieTriviaApp.from(application);
         repository = app.getLeaderboardRepository();
+        quizRepository = app.getQuizRepository();
         FirebaseUser user = app.getAuthRepository().getCurrentUser();
         currentUid = user == null ? "" : user.getUid();
     }
@@ -78,26 +82,32 @@ public class LeaderboardViewModel extends AndroidViewModel {
     }
 
     @Nullable
-    public String getCategoryId() {
-        return categoryId;
+    public String getQuizId() {
+        return quizId;
+    }
+
+    /** Quiz-ul unui clasament, pentru titlul chip-ului ({@code null} dacă nu există). */
+    @NonNull
+    public LiveData<QuizWithCategories> observeQuiz(@NonNull String id) {
+        return quizRepository.observeQuiz(id);
     }
 
     /** Prima deschidere a ecranului: încarcă clasamentul cerut prin Intent (sau cel global). */
-    public void init(@Nullable String initialCategoryId) {
+    public void init(@Nullable String initialQuizId) {
         if (initialized) {
             return;
         }
         initialized = true;
-        categoryId = initialCategoryId;
+        quizId = initialQuizId;
         load(false);
     }
 
-    /** Alegerea unui Chip: global ({@code null}) sau o categorie. */
-    public void select(@Nullable String newCategoryId) {
-        if (Objects.equals(categoryId, newCategoryId)) {
+    /** Alegerea unui Chip: global ({@code null}) sau quiz-ul. */
+    public void select(@Nullable String newQuizId) {
+        if (Objects.equals(quizId, newQuizId)) {
             return;
         }
-        categoryId = newCategoryId;
+        quizId = newQuizId;
         load(false);
     }
 
@@ -114,8 +124,8 @@ public class LeaderboardViewModel extends AndroidViewModel {
                 : Collections.emptyList();
         state.setValue(new UiState(true, shown, false, 0));
 
-        String category = categoryId;
-        if (category == null) {
+        String quiz = quizId;
+        if (quiz == null) {
             repository.loadGlobal(new LeaderboardRepository.Callback<UserProfile>() {
                 @Override
                 public void onLoaded(@NonNull List<UserProfile> rows, boolean fromCache) {
@@ -132,11 +142,11 @@ public class LeaderboardViewModel extends AndroidViewModel {
                 }
             });
         } else {
-            repository.loadCategory(category, new LeaderboardRepository.Callback<LeaderboardEntry>() {
+            repository.loadQuiz(quiz, new LeaderboardRepository.Callback<LeaderboardEntry>() {
                 @Override
                 public void onLoaded(@NonNull List<LeaderboardEntry> rows, boolean fromCache) {
                     if (request == requestId) {
-                        showRows(categoryItems(rows, currentUid), fromCache);
+                        showRows(quizItems(rows, currentUid), fromCache);
                     }
                 }
 
@@ -183,18 +193,18 @@ public class LeaderboardViewModel extends AndroidViewModel {
     }
 
     /**
-     * Rândurile clasamentului pe categorie; împart locul doar recordurile cu același punctaj
+     * Rândurile clasamentului unui quiz; împart locul doar recordurile cu același punctaj
      * mediu și același număr de întrebări (la medie egală câștigă quiz-ul mai lung).
      */
     @NonNull
-    static List<LeaderboardItem> categoryItems(@NonNull List<LeaderboardEntry> rows,
-                                               @NonNull String currentUid) {
+    static List<LeaderboardItem> quizItems(@NonNull List<LeaderboardEntry> rows,
+                                           @NonNull String currentUid) {
         int[] positions = LeaderboardRanking.positions(rows,
                 (previous, next) -> previous.getAverage() == next.getAverage()
                         && previous.getQuestionCount() == next.getQuestionCount());
         List<LeaderboardItem> items = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {
-            items.add(LeaderboardItem.category(positions[i], rows.get(i), currentUid));
+            items.add(LeaderboardItem.quiz(positions[i], rows.get(i), currentUid));
         }
         return items;
     }

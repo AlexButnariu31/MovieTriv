@@ -26,7 +26,7 @@ public class LeaderboardViewModelTest {
 
     private static LeaderboardEntry record(String uid, String name, int score, int questions) {
         return LeaderboardEntry.fromGame(name,
-                GameHistory.of(uid, "scifi", questions, questions, score, 0));
+                GameHistory.of(uid, "scifi-mix-1", questions, questions, score, 0));
     }
 
     @Test
@@ -40,13 +40,13 @@ public class LeaderboardViewModelTest {
         assertFalse(items.get(0).isCurrentUser());
         assertTrue(items.get(1).isCurrentUser());
         assertEquals(6, items.get(1).getGamesPlayed());
-        assertFalse(items.get(1).isCategory());
+        assertFalse(items.get(1).isQuiz());
     }
 
     @Test
-    public void categoryRowsAtEqualAverageAreSeparatedByQuestionCount() {
+    public void quizRowsAtEqualAverageAreSeparatedByQuestionCount() {
         // aceeași medie (150 / întrebare), dar 30 de întrebări bat 10 întrebări
-        List<LeaderboardItem> items = LeaderboardViewModel.categoryItems(Arrays.asList(
+        List<LeaderboardItem> items = LeaderboardViewModel.quizItems(Arrays.asList(
                 record("a", "Ana", 4500, 30), record("b", "Bogdan", 1500, 10),
                 record("c", "Corina", 1500, 10)), "c");
 
@@ -55,7 +55,7 @@ public class LeaderboardViewModelTest {
         assertEquals(2, items.get(2).getPosition());
         assertTrue(items.get(2).isCurrentUser());
         assertEquals(150.0, items.get(0).getAverage(), 1e-9);
-        assertTrue(items.get(0).isCategory());
+        assertTrue(items.get(0).isQuiz());
     }
 
     @Test
