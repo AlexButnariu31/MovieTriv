@@ -13,11 +13,18 @@ import androidx.core.os.LocaleListCompat;
 
 import com.example.myapplication.data.local.AppDatabase;
 import com.example.myapplication.data.local.GamePreferences;
+import com.example.myapplication.data.local.PendingRecords;
 import com.example.myapplication.data.local.QuestionSeeder;
 import com.example.myapplication.data.repository.AuthRepository;
+import com.example.myapplication.data.repository.LeaderboardRepository;
 import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.data.repository.ScoreRepository;
+import com.example.myapplication.util.NetworkMonitor;
+import com.example.myapplication.util.NotificationHelper;
+import com.example.myapplication.util.ReminderScheduler;
+import com.example.myapplication.util.Validators;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.concurrent.Executor;
@@ -45,6 +52,7 @@ public class MovieTriviaApp extends Application {
     private AppDatabase database;
     private QuestionRepository questionRepository;
     private ScoreRepository scoreRepository;
+    private LeaderboardRepository leaderboardRepository;
     private GamePreferences gamePreferences;
     private AuthRepository authRepository;
 
@@ -58,16 +66,40 @@ public class MovieTriviaApp extends Application {
     public void onCreate() {
         super.onCreate();
         useRomanianLocale();
+        gamePreferences = new GamePreferences(this);
+        // tema aleasă în Setări se aplică înainte de primul ecran
+        AppCompatDelegate.setDefaultNightMode(gamePreferences.getNightMode());
+
         database = AppDatabase.getInstance(this);
         Executor mainExecutor = ContextCompat.getMainExecutor(this);
+        FirebaseFirestore firestore = FirebaseFirestore.getInstance();
+        NetworkMonitor networkMonitor = new NetworkMonitor(this);
         questionRepository = new QuestionRepository(database.questionDao(), databaseExecutor,
                 mainExecutor);
-        scoreRepository = new ScoreRepository(database.gameHistoryDao(), databaseExecutor,
-                mainExecutor);
-        gamePreferences = new GamePreferences(this);
+        scoreRepository = new ScoreRepository(database.gameHistoryDao(), firestore,
+                new PendingRecords(this), networkMonitor::isOnline, databaseExecutor, mainExecutor);
+        leaderboardRepository = new LeaderboardRepository(firestore);
+
+        NotificationHelper.createChannel(this);
+        if (gamePreferences.isReminderEnabled()) {
+            // programarea este unică (KEEP), deci nu se dublează la fiecare pornire
+            ReminderScheduler.schedule(this);
+        }
         // la prima pornire (sau când crește versiunea din questions.json) întrebările se
         // încarcă din assets, pe firul bazei de date
         databaseExecutor.execute(new QuestionSeeder(this, database)::seedIfNeeded);
+        // recordurile făcute fără internet pleacă spre clasament când revine conexiunea
+        // (și la pornirea aplicației, dacă există deja internet)
+        networkMonitor.whenOnline(this::syncPendingRecords);
+    }
+
+    /** Trimite recordurile netrimise ale utilizatorului conectat, dacă există unul. */
+    private void syncPendingRecords() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user != null) {
+            scoreRepository.syncPendingRecords(user.getUid(),
+                    Validators.defaultDisplayName(user.getDisplayName(), user.getEmail()));
+        }
     }
 
     /**
@@ -109,6 +141,11 @@ public class MovieTriviaApp extends Application {
     @NonNull
     public ScoreRepository getScoreRepository() {
         return scoreRepository;
+    }
+
+    @NonNull
+    public LeaderboardRepository getLeaderboardRepository() {
+        return leaderboardRepository;
     }
 
     @NonNull

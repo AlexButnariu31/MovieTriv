@@ -4,28 +4,33 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.myapplication.R;
 import com.example.myapplication.databinding.ActivityResultBinding;
 import com.example.myapplication.model.Category;
+import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
 import com.example.myapplication.ui.quiz.QuizActivity;
 import com.example.myapplication.ui.quiz.QuizResult;
 import com.example.myapplication.util.ScoreCalculator;
 import com.example.myapplication.util.WindowInsetsHelper;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.text.NumberFormat;
 
 /**
- * Rezultatul unei partide (taskul 30): scorul, răspunsurile corecte, punctajul mediu pe
- * întrebare și butoanele „Joacă din nou” / „Meniu principal”.
+ * Rezultatul unei partide (taskurile 30 și 33): scorul, răspunsurile corecte, punctajul mediu pe
+ * întrebare, mesajul „Record nou!” și butoanele „Joacă din nou”, „Vezi clasamentul” și „Meniu
+ * principal”. Partida se salvează prin {@link ResultViewModel}.
  *
  * <p>QuizActivity se închide când deschide acest ecran, deci Back (ca și „Meniu principal”)
- * duce direct la ecranul principal. Salvarea partidei și recordurile se adaugă în etapa 7.</p>
+ * duce direct la ecranul principal.</p>
  */
 public class ResultActivity extends AppCompatActivity {
 
@@ -75,10 +80,23 @@ public class ResultActivity extends AppCompatActivity {
         binding.textAverage.setText(getString(R.string.result_average,
                 ScoreCalculator.average(score, questionCount)));
 
+        ResultViewModel viewModel = new ViewModelProvider(this).get(ResultViewModel.class);
+        viewModel.saveOnce(new QuizResult(category.getId(), questionCount, correctCount, score));
+        viewModel.getNewRecord().observe(this, newRecord ->
+                binding.cardNewRecord.setVisibility(Boolean.TRUE.equals(newRecord) ? View.VISIBLE : View.GONE));
+        viewModel.getMessage().observe(this, event -> {
+            Integer text = event.getContentIfNotHandled();
+            if (text != null) {
+                Snackbar.make(binding.main, text, Snackbar.LENGTH_LONG).show();
+            }
+        });
+
         binding.buttonPlayAgain.setOnClickListener(v -> {
             QuizActivity.start(this, category.getId(), questionCount);
             finish();
         });
+        binding.buttonLeaderboard.setOnClickListener(v ->
+                LeaderboardActivity.start(this, category.getId()));
         binding.buttonMainMenu.setOnClickListener(v -> finish());
     }
 

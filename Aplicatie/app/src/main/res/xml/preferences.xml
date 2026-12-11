@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Setările aplicației (SettingsFragment). Cheile și valorile sunt aceleași cu constantele din
+     GamePreferences, care le citește în restul aplicației. -->
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_game">
+
+        <ListPreference
+            app:defaultValue="medium"
+            app:entries="@array/difficulty_entries"
+            app:entryValues="@array/difficulty_values"
+            app:iconSpaceReserved="false"
+            app:key="difficulty"
+            app:title="@string/settings_difficulty"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="sound_enabled"
+            app:summary="@string/settings_sound_summary"
+            app:title="@string/settings_sound" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_appearance">
+
+        <ListPreference
+            app:defaultValue="system"
+            app:entries="@array/theme_entries"
+            app:entryValues="@array/theme_values"
+            app:iconSpaceReserved="false"
+            app:key="theme"
+            app:title="@string/settings_theme"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_notifications">
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:key="reminder_enabled"
+            app:summary="@string/settings_reminder_summary"
+            app:title="@string/settings_reminder" />
+    </PreferenceCategory>
+</PreferenceScreen>

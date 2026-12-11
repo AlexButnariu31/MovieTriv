@@ -4,6 +4,10 @@
 
     <!-- Firebase Authentication și Firestore -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- NetworkMonitor: recordurile făcute offline se trimit când revine internetul -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Notificarea zilnică de reamintire; de la Android 13 se cere din Setări, la pornirea ei -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".MovieTriviaApp"
@@ -44,6 +48,19 @@
 
         <activity
             android:name=".ui.result.ResultActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.leaderboard.LeaderboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
             android:exported="false" />
     </application>
 

@@ -92,7 +92,6 @@
     <string name="action_leaderboard">Clasament</string>
     <string name="action_profile">Profil</string>
     <string name="action_settings">Setări</string>
-    <string name="coming_soon">Ecranul „%1$s” va fi disponibil în curând.</string>
     <string name="logout_confirm_title">Te deconectezi?</string>
     <string name="logout_confirm_message">Va trebui să te autentifici din nou ca să joci și să urci în clasament.</string>
     <string name="action_cancel">Anulează</string>
@@ -168,4 +167,80 @@
     <string name="result_average">Punctaj mediu: %1$.1f puncte / întrebare</string>
     <string name="action_play_again">Joacă din nou</string>
     <string name="action_main_menu">Meniu principal</string>
+    <string name="action_view_leaderboard">Vezi clasamentul</string>
+    <string name="result_new_record">🏅 Record nou!</string>
+    <string name="result_new_record_detail">Cel mai bun punctaj mediu al tău în această categorie.</string>
+    <string name="result_leaderboard_offline">Fără internet: partida este salvată pe telefon, iar recordul va fi trimis în clasament când revine conexiunea.</string>
+
+    <!-- Clasamentul (ui.leaderboard.LeaderboardActivity) -->
+    <string name="leaderboard_title">Clasament</string>
+    <string name="leaderboard_filter_label">Alege clasamentul</string>
+    <string name="leaderboard_global">🌍 Global</string>
+    <string name="leaderboard_description_global">Scorul total din toate partidele jucate.</string>
+    <string name="leaderboard_description_category">Cel mai bun punctaj mediu pe întrebare. La egalitate câștigă quiz-ul cu mai multe întrebări.</string>
+    <string name="leaderboard_offline">Date offline: se afișează ultimul clasament salvat pe telefon.</string>
+    <string name="leaderboard_empty">Încă nu există scoruri aici. Joacă o partidă și ocupă primul loc!</string>
+    <string name="leaderboard_offline_empty">Nu există date salvate pentru acest clasament. Conectează-te la internet și încearcă din nou.</string>
+    <string name="leaderboard_error">Clasamentul nu a putut fi încărcat.</string>
+    <string name="leaderboard_error_offline">Nu există conexiune la internet. Verifică rețeaua și încearcă din nou.</string>
+    <string name="action_retry">Reîncearcă</string>
+    <string name="leaderboard_you">%1$s (tu)</string>
+    <string name="leaderboard_value_total">scor total</string>
+    <string name="leaderboard_value_average">pe întrebare</string>
+    <plurals name="leaderboard_games">
+        <item quantity="one">%d partidă</item>
+        <item quantity="few">%d partide</item>
+        <item quantity="other">%d de partide</item>
+    </plurals>
+    <plurals name="leaderboard_category_detail">
+        <item quantity="one">Scor %1$s · %2$d întrebare</item>
+        <item quantity="few">Scor %1$s · %2$d întrebări</item>
+        <item quantity="other">Scor %1$s · %2$d de întrebări</item>
+    </plurals>
+    <string name="leaderboard_row_description">Locul %1$d, %2$s, %3$s %4$s, %5$s</string>
+
+    <!-- Profilul (ui.profile.ProfileActivity) -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_email_note">Emailul este vizibil doar pentru tine.</string>
+    <string name="action_edit_name">Schimbă numele</string>
+    <string name="profile_total_score">Scor total</string>
+    <string name="profile_games_played">Partide jucate</string>
+    <string name="profile_value_unknown">—</string>
+    <string name="profile_stats_error">Statisticile nu au putut fi încărcate.</string>
+    <string name="profile_history_title">Ultimele partide</string>
+    <string name="profile_history_subtitle">Ultimele 10 partide jucate cu contul tău pe acest telefon.</string>
+    <string name="profile_history_empty">Încă nu ai jucat nicio partidă cu acest cont pe telefon.</string>
+    <string name="history_correct" tools:ignore="PluralsCandidate">%1$d din %2$d corecte</string>
+    <string name="history_average">%1$.1f / întrebare</string>
+    <string name="history_detail">%1$s · %2$s</string>
+    <string name="history_score_label">scor</string>
+    <string name="edit_name_title">Schimbă numele afișat</string>
+    <string name="edit_name_message">Numele apare în ambele clasamente.</string>
+    <string name="action_save">Salvează</string>
+    <string name="profile_name_changed">Numele a fost schimbat.</string>
+
+    <!-- Setările (ui.settings.SettingsFragment, res/xml/preferences.xml) -->
+    <string name="settings_title">Setări</string>
+    <string name="settings_category_game">Joc</string>
+    <string name="settings_difficulty">Dificultate</string>
+    <string name="settings_difficulty_easy">Ușor – 20 de secunde pe întrebare</string>
+    <string name="settings_difficulty_medium">Mediu – 15 secunde pe întrebare</string>
+    <string name="settings_difficulty_hard">Greu – 10 secunde pe întrebare</string>
+    <string name="settings_sound">Sunete</string>
+    <string name="settings_sound_summary">Sunet la răspunsul corect și la cel greșit</string>
+    <string name="settings_category_appearance">Aspect</string>
+    <string name="settings_theme">Temă</string>
+    <string name="settings_theme_system">Ca sistemul</string>
+    <string name="settings_theme_light">Luminoasă</string>
+    <string name="settings_theme_dark">Întunecată</string>
+    <string name="settings_category_notifications">Notificări</string>
+    <string name="settings_reminder">Reamintire zilnică</string>
+    <string name="settings_reminder_summary">În fiecare zi la 18:00: „Este timpul pentru o rundă de trivia!”</string>
+    <string name="settings_reminder_denied">Fără permisiunea pentru notificări, reamintirea nu poate fi afișată.</string>
+    <string name="action_open_settings">Deschide setările</string>
+
+    <!-- Notificarea zilnică (util.NotificationHelper) -->
+    <string name="notification_channel_name">Reamintire zilnică</string>
+    <string name="notification_channel_description">O notificare pe zi care te invită la o rundă de trivia.</string>
+    <string name="notification_reminder_text">Este timpul pentru o rundă de trivia!</string>
 </resources>

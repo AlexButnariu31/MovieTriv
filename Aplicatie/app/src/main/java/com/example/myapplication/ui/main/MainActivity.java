@@ -13,7 +13,6 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
-import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -29,6 +28,9 @@ import com.example.myapplication.data.repository.QuestionRepository;
 import com.example.myapplication.databinding.ActivityMainBinding;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.ui.auth.LoginActivity;
+import com.example.myapplication.ui.leaderboard.LeaderboardActivity;
+import com.example.myapplication.ui.profile.ProfileActivity;
+import com.example.myapplication.ui.settings.SettingsActivity;
 import com.example.myapplication.util.Validators;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -41,7 +43,9 @@ import com.google.firebase.auth.FirebaseUser;
  * <ul>
  *   <li>click pe card → {@link StartQuizBottomSheet};</li>
  *   <li>long click pe card → meniu contextual: Detalii, Joacă, Resetează istoricul local;</li>
- *   <li>Options Menu (res/menu/main_menu.xml): Clasament, Profil, Setări, Despre, Deconectare.</li>
+ *   <li>Options Menu (res/menu/main_menu.xml): Clasament, Profil, Setări, Despre, Deconectare;
+ *   primele trei deschid {@link LeaderboardActivity}, {@link ProfileActivity} și
+ *   {@link SettingsActivity}.</li>
  * </ul>
  */
 public class MainActivity extends AppCompatActivity implements CategoryAdapter.Listener {
@@ -74,9 +78,6 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
         setContentView(binding.getRoot());
         applyWindowInsets();
         setSupportActionBar(binding.toolbar);
-
-        binding.textWelcome.setText(getString(R.string.welcome,
-                Validators.defaultDisplayName(user.getDisplayName(), user.getEmail())));
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
         // după rotire grila își păstrează poziția; o readucem sus doar când se schimbă filtrul
@@ -114,6 +115,17 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
                         reset.deletedGames, reset.deletedGames, title));
             }
         });
+    }
+
+    /** Salutul se reface la revenire, ca să apară numele nou după schimbarea lui din profil. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        FirebaseUser user = authRepository.getCurrentUser();
+        if (binding != null && user != null) {
+            binding.textWelcome.setText(getString(R.string.welcome,
+                    Validators.defaultDisplayName(user.getDisplayName(), user.getEmail())));
+        }
     }
 
     /**
@@ -233,13 +245,13 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_leaderboard) {
-            showComingSoon(R.string.action_leaderboard);
+            LeaderboardActivity.start(this, null);
             return true;
         } else if (id == R.id.action_profile) {
-            showComingSoon(R.string.action_profile);
+            ProfileActivity.start(this);
             return true;
         } else if (id == R.id.action_settings) {
-            showComingSoon(R.string.action_settings);
+            SettingsActivity.start(this);
             return true;
         } else if (id == R.id.action_about) {
             showAboutDialog();
@@ -249,11 +261,6 @@ public class MainActivity extends AppCompatActivity implements CategoryAdapter.L
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    /** Clasamentul, profilul și setările au ecrane proprii în etapele 7 și 8. */
-    private void showComingSoon(@StringRes int screen) {
-        showSnackbar(getString(R.string.coming_soon, getString(screen)));
     }
 
     private void confirmLogout() {

@@ -4,15 +4,17 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import com.example.myapplication.data.repository.QuestionRepository;
 
 /**
- * Preferințele jocului, păstrate în SharedPreferences.
+ * Preferințele aplicației, păstrate în SharedPreferences.
  *
  * <p>Fișierul este cel implicit al aplicației ({@code <pachet>_preferences}), adică același pe
- * care îl folosește ecranul de Setări (PreferenceFragmentCompat, etapa 8). Astfel dificultatea
- * și sunetul alese acolo se citesc aici fără conversii.</p>
+ * care îl folosește ecranul de Setări (PreferenceFragmentCompat, res/xml/preferences.xml). Cheile
+ * de mai jos sunt aceleași cu cele din XML, deci dificultatea, sunetul, tema și notificările
+ * alese acolo se citesc aici fără conversii.</p>
  */
 public class GamePreferences {
 
@@ -21,10 +23,18 @@ public class GamePreferences {
     /** Dificultatea: {@link #DIFFICULTY_EASY}, {@link #DIFFICULTY_MEDIUM} sau {@link #DIFFICULTY_HARD}. */
     public static final String KEY_DIFFICULTY = "difficulty";
     public static final String KEY_SOUND_ENABLED = "sound_enabled";
+    /** Tema: {@link #THEME_SYSTEM}, {@link #THEME_LIGHT} sau {@link #THEME_DARK}. */
+    public static final String KEY_THEME = "theme";
+    /** Notificarea zilnică de reamintire (oprită implicit). */
+    public static final String KEY_REMINDER_ENABLED = "reminder_enabled";
 
     public static final String DIFFICULTY_EASY = "easy";
     public static final String DIFFICULTY_MEDIUM = "medium";
     public static final String DIFFICULTY_HARD = "hard";
+
+    public static final String THEME_SYSTEM = "system";
+    public static final String THEME_LIGHT = "light";
+    public static final String THEME_DARK = "dark";
 
     /** Secundele pe întrebare pentru fiecare dificultate (secțiunea 6.5 din plan). */
     public static final int SECONDS_EASY = 20;
@@ -51,6 +61,20 @@ public class GamePreferences {
         }
     }
 
+    /** Modul AppCompat pentru o temă din Setări; o valoare necunoscută înseamnă „Sistem”. */
+    @AppCompatDelegate.NightMode
+    public static int nightModeFor(@NonNull String theme) {
+        switch (theme) {
+            case THEME_LIGHT:
+                return AppCompatDelegate.MODE_NIGHT_NO;
+            case THEME_DARK:
+                return AppCompatDelegate.MODE_NIGHT_YES;
+            case THEME_SYSTEM:
+            default:
+                return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        }
+    }
+
     public int getQuestionCount() {
         return preferences.getInt(KEY_QUESTION_COUNT, QuestionRepository.MIN_QUESTIONS);
     }
@@ -71,5 +95,15 @@ public class GamePreferences {
 
     public boolean isSoundEnabled() {
         return preferences.getBoolean(KEY_SOUND_ENABLED, true);
+    }
+
+    @AppCompatDelegate.NightMode
+    public int getNightMode() {
+        String theme = preferences.getString(KEY_THEME, THEME_SYSTEM);
+        return nightModeFor(theme == null ? THEME_SYSTEM : theme);
+    }
+
+    public boolean isReminderEnabled() {
+        return preferences.getBoolean(KEY_REMINDER_ENABLED, false);
     }
 }

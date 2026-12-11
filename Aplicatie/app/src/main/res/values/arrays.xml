@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opțiunile listelor din Setări. Valorile (entryValues) sunt cele din GamePreferences. -->
+<resources>
+    <string-array name="difficulty_entries">
+        <item>@string/settings_difficulty_easy</item>
+        <item>@string/settings_difficulty_medium</item>
+        <item>@string/settings_difficulty_hard</item>
+    </string-array>
+    <string-array name="difficulty_values" translatable="false">
+        <item>easy</item>
+        <item>medium</item>
+        <item>hard</item>
+    </string-array>
+
+    <string-array name="theme_entries">
+        <item>@string/settings_theme_system</item>
+        <item>@string/settings_theme_light</item>
+        <item>@string/settings_theme_dark</item>
+    </string-array>
+    <string-array name="theme_values" translatable="false">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+    </string-array>
+</resources>
