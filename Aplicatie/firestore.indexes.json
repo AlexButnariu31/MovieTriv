@@ -4,7 +4,7 @@
       "collectionGroup": "bestScores",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "categoryId", "order": "ASCENDING" },
+        { "fieldPath": "quizId", "order": "ASCENDING" },
         { "fieldPath": "average", "order": "DESCENDING" },
         { "fieldPath": "questionCount", "order": "DESCENDING" }
       ]
