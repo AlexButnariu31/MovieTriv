@@ -1,5 +1,6 @@
 package com.example.myapplication.model;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -22,36 +23,48 @@ import java.util.List;
  * are quiz-uri proprii: lista ei conține toate quiz-urile ({@link #isAll()}).</p>
  *
  * <p>{@link #getId()} este stabil: apare în Intent extras și în fișierul quizzes.json, deci nu
- * trebuie schimbat. Titlurile și descrierile afișate sunt în strings.xml, iar iconița este un
- * emoji.</p>
+ * trebuie schimbat. Titlurile și descrierile afișate sunt în strings.xml; fiecare categorie are
+ * un emoji și o culoare de accent
+ * (category_&lt;id&gt; în colors.xml, cu o variantă pentru tema întunecată).</p>
  */
 public final class Category {
 
     public enum Group { GENRE, COLLECTION }
 
     public static final Category ACTION = genre("action", "💥",
-            R.string.category_action, R.string.category_action_description);
+            R.color.category_action, R.string.category_action,
+            R.string.category_action_description);
     public static final Category ADVENTURE = genre("adventure", "🧭",
-            R.string.category_adventure, R.string.category_adventure_description);
+            R.color.category_adventure, R.string.category_adventure,
+            R.string.category_adventure_description);
     public static final Category COMEDY = genre("comedy", "😂",
-            R.string.category_comedy, R.string.category_comedy_description);
+            R.color.category_comedy, R.string.category_comedy,
+            R.string.category_comedy_description);
     public static final Category DRAMA = genre("drama", "🎭",
-            R.string.category_drama, R.string.category_drama_description);
+            R.color.category_drama, R.string.category_drama,
+            R.string.category_drama_description);
     public static final Category HORROR = genre("horror", "👻",
-            R.string.category_horror, R.string.category_horror_description);
+            R.color.category_horror, R.string.category_horror,
+            R.string.category_horror_description);
     public static final Category SCIFI = genre("scifi", "🚀",
-            R.string.category_scifi, R.string.category_scifi_description);
+            R.color.category_scifi, R.string.category_scifi,
+            R.string.category_scifi_description);
 
     public static final Category GENERAL = collection("general", "🎬",
-            R.string.category_general, R.string.category_general_description);
+            R.color.category_general, R.string.category_general,
+            R.string.category_general_description);
     public static final Category ACTORS = collection("actors", "🌟",
-            R.string.category_actors, R.string.category_actors_description);
+            R.color.category_actors, R.string.category_actors,
+            R.string.category_actors_description);
     public static final Category OSCAR = collection("oscar", "🏆",
-            R.string.category_oscar, R.string.category_oscar_description);
+            R.color.category_oscar, R.string.category_oscar,
+            R.string.category_oscar_description);
     public static final Category DISNEY = collection("disney", "🏰",
-            R.string.category_disney, R.string.category_disney_description);
-    public static final Category DECADES = collection("decades", "📅",
-            R.string.category_decades, R.string.category_decades_description);
+            R.color.category_disney, R.string.category_disney,
+            R.string.category_disney_description);
+    public static final Category DECADES = collection("decades", "🕰️",
+            R.color.category_decades, R.string.category_decades,
+            R.string.category_decades_description);
 
     /** Cele 6 genuri, în ordinea de pe ecran. */
     public static final List<Category> GENRES = Collections.unmodifiableList(Arrays.asList(
@@ -72,27 +85,33 @@ public final class Category {
 
     private final String id;
     private final Group group;
-    private final String icon;
+    private final String emoji;
+    @ColorRes
+    private final int colorRes;
     @StringRes
     private final int titleRes;
     @StringRes
     private final int descriptionRes;
 
-    private Category(@NonNull String id, @NonNull Group group, @NonNull String icon,
-                     @StringRes int titleRes, @StringRes int descriptionRes) {
+    private Category(@NonNull String id, @NonNull Group group, @NonNull String emoji,
+                     @ColorRes int colorRes, @StringRes int titleRes,
+                     @StringRes int descriptionRes) {
         this.id = id;
         this.group = group;
-        this.icon = icon;
+        this.emoji = emoji;
+        this.colorRes = colorRes;
         this.titleRes = titleRes;
         this.descriptionRes = descriptionRes;
     }
 
-    private static Category genre(String id, String icon, int titleRes, int descriptionRes) {
-        return new Category(id, Group.GENRE, icon, titleRes, descriptionRes);
+    private static Category genre(String id, String emoji, int colorRes, int titleRes,
+                                  int descriptionRes) {
+        return new Category(id, Group.GENRE, emoji, colorRes, titleRes, descriptionRes);
     }
 
-    private static Category collection(String id, String icon, int titleRes, int descriptionRes) {
-        return new Category(id, Group.COLLECTION, icon, titleRes, descriptionRes);
+    private static Category collection(String id, String emoji, int colorRes, int titleRes,
+                                       int descriptionRes) {
+        return new Category(id, Group.COLLECTION, emoji, colorRes, titleRes, descriptionRes);
     }
 
     /** Categoria cu ID-ul dat sau {@code null} dacă nu există (de exemplu, un extra lipsă). */
@@ -107,17 +126,17 @@ public final class Category {
     }
 
     /**
-     * Iconița primei categorii (în ordinea de pe ecranul principal) dintre cele cu ID-urile date
-     * sau a categoriei General, dacă niciun ID nu este cunoscut. Așa își alege iconița un quiz.
+     * Prima categorie (în ordinea de pe ecranul principal) dintre cele cu ID-urile date sau
+     * General, dacă niciun ID nu este cunoscut. De la ea își ia un quiz emoji-ul și culoarea.
      */
     @NonNull
-    public static String iconFor(@NonNull Collection<String> ids) {
+    public static Category mainOf(@NonNull Collection<String> ids) {
         for (Category category : ALL) {
             if (ids.contains(category.id)) {
-                return category.icon;
+                return category;
             }
         }
-        return GENERAL.icon;
+        return GENERAL;
     }
 
     /**
@@ -144,10 +163,16 @@ public final class Category {
         return group;
     }
 
-    /** Iconița cardului (un emoji, afișat într-un TextView). */
+    /** Emoji-ul categoriei, desenat de fontul de emoji al telefonului. */
     @NonNull
-    public String getIcon() {
-        return icon;
+    public String getEmoji() {
+        return emoji;
+    }
+
+    /** Culoarea de accent a categoriei: colorează cercul de sub emoji. */
+    @ColorRes
+    public int getColorRes() {
+        return colorRes;
     }
 
     @StringRes

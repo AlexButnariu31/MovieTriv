@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cercul colorat de sub emoji-ul unei categorii. Culoarea vine din cod (backgroundTint), din
+     accentul categoriei; vezi ui/common/CategoryStyle.java. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@android:color/white" />
+</shape>
