@@ -1,6 +1,7 @@
 package com.example.myapplication.data.repository;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.example.myapplication.data.local.QuestionDao;
@@ -8,6 +9,7 @@ import com.example.myapplication.data.local.QuizDao;
 import com.example.myapplication.model.Category;
 import com.example.myapplication.model.Question;
 import com.example.myapplication.model.QuizWithCategories;
+import com.example.myapplication.util.SearchText;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,6 +61,18 @@ public class QuizRepository {
     @NonNull
     public LiveData<Integer> observeQuizCount() {
         return quizDao.observeCount();
+    }
+
+    /**
+     * Căutarea: quiz-urile al căror titlu sau ale căror categorii conțin textul dat, fără să
+     * conteze majusculele și diacriticele. Pentru {@code category == null} sau General se caută
+     * în toate quiz-urile; un text gol întoarce toate quiz-urile categoriei.
+     */
+    @NonNull
+    public LiveData<List<QuizWithCategories>> search(@Nullable String text,
+                                                    @Nullable Category category) {
+        return quizDao.search(SearchText.escapeLike(SearchText.normalize(text)),
+                category == null || category.isAll() ? null : category.getId());
     }
 
     /**
