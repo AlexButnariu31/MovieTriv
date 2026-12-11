@@ -28,6 +28,8 @@ public class LeaderboardRepository {
 
     /** Câți utilizatori apar într-un clasament. */
     public static final int LIMIT = 50;
+    /** Câte recorduri se citesc, cel mult, ca să se afle cele mai populare quiz-uri. */
+    static final int RECORDS_LIMIT = 1000;
 
     /** Rezultatul unei interogări, primit pe firul principal. */
     public interface Callback<T> {
@@ -57,6 +59,15 @@ public class LeaderboardRepository {
                         .orderBy("average", Query.Direction.DESCENDING)
                         .orderBy("questionCount", Query.Direction.DESCENDING)
                         .limit(LIMIT),
+                LeaderboardEntry.class, callback);
+    }
+
+    /**
+     * Recordurile tuturor jucătorilor, din toate quiz-urile, fără o ordine anume: din ele se
+     * numără câți jucători are fiecare quiz. Firestore nu poate grupa rezultatele.
+     */
+    public void loadRecords(@NonNull Callback<LeaderboardEntry> callback) {
+        run(db.collection(LeaderboardEntry.COLLECTION).limit(RECORDS_LIMIT),
                 LeaderboardEntry.class, callback);
     }
 
