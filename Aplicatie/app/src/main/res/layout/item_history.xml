@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- O partidă din profil: iconița și titlul quiz-ului, data și detaliile, iar la dreapta scorul. -->
+<!-- O partidă din profil: emoji-ul și titlul quiz-ului, data și detaliile, iar la dreapta scorul. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -15,14 +15,14 @@
         android:padding="@dimen/spacing_medium">
 
         <TextView
-            android:id="@+id/text_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:importantForAccessibility="no"
-            android:textSize="@dimen/history_icon_size"
+            android:id="@+id/text_emoji"
+            style="@style/Widget.MovieTrivia.CategoryEmoji.Small"
+            android:layout_width="@dimen/category_icon_circle_small"
+            android:layout_height="@dimen/category_icon_circle_small"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
+            tools:backgroundTint="@color/category_drama"
             tools:text="🎭" />
 
         <TextView
@@ -35,7 +35,7 @@
             android:textAppearance="?attr/textAppearanceTitleMedium"
             app:layout_constraintBottom_toTopOf="@id/text_date"
             app:layout_constraintEnd_toStartOf="@id/text_score"
-            app:layout_constraintStart_toEndOf="@id/text_icon"
+            app:layout_constraintStart_toEndOf="@id/text_emoji"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_chainStyle="packed"
             tools:text="Replici din drame II" />

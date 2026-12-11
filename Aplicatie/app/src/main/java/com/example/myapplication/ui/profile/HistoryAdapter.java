@@ -13,6 +13,7 @@ import com.example.myapplication.R;
 import com.example.myapplication.databinding.ItemHistoryBinding;
 import com.example.myapplication.data.local.GameHistoryDao;
 import com.example.myapplication.model.GameHistory;
+import com.example.myapplication.ui.common.CategoryStyle;
 
 import java.text.DateFormat;
 import java.text.NumberFormat;
@@ -73,7 +74,7 @@ public class HistoryAdapter extends ListAdapter<GameHistoryDao.GameWithQuiz, His
             GameHistory game = row.game;
             Context context = binding.getRoot().getContext();
             Locale locale = context.getResources().getConfiguration().getLocales().get(0);
-            binding.textIcon.setText(row.getIcon());
+            CategoryStyle.bindEmoji(binding.textEmoji, row.getMainCategory());
             // quiz-ul a dispărut din fișier: rămâne măcar ID-ul lui
             binding.textQuiz.setText(row.quizTitle == null ? game.getQuizId() : row.quizTitle);
             binding.textDate.setText(DateFormat.getDateTimeInstance(DateFormat.MEDIUM,
